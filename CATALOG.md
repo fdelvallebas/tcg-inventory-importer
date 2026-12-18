@@ -28,6 +28,22 @@ The CSV must be UTF-8 with headers `cardmarketId`, `scryfallId`, `name`, `expans
 
 The builder records the four labels together under `powerTools`. For an inventory row, at least one of the linked IDs must be present to use those labels. All supplied fields must agree with a single naming scheme. A product ID and the PowerTools expansion name can be sufficient if they identify one printing. A PowerTools expansion name combined with an incompatible base collector number requires review. A blank vendor number stays blank. Finish and language checks apply in either scheme.
 
+### Optional Cardmarket product checks
+
+Some marketplace products lack a reliable link to a printing in the archive. To recognise those products in a draft, supply both the PowerTools product catalogue CSV and the Cardmarket Magic singles **products** JSON. A price guide cannot identify these products.
+
+```sh
+python tools/build-catalog.py ../AllPrintingsCSVFiles.zip ../catalog.json --powertools ../products.csv --cardmarket ../products_singles_1.json
+```
+
+The builder adds separate `sourceProduct` records only for IDs missing from the base index. Each needs a unique Cardmarket product ID, agreement on the Magic singles title and an expansion supported by linked records. A PowerTools version suffix such as `(V.2)` is ignored for the catalogue title comparison only. The inventory row must retain it. Conflicting expansion mappings block the fallback. An Art Series product ID attached to a playable printing is removed from that printing.
+
+When PowerTools lacks a Scryfall ID, the builder restricts acceptable finishes to foil or nonfoil options shared by comparable entries with the same title in the linked sets. This can rule out a finish but cannot prove a particular treatment. If PowerTools supplies a Scryfall ID for an excluded non-English paper printing, both IDs must agree with the archive. The builder checks title, set and number and keeps the printed language and finishes as constraints.
+
+The matcher requires an exact source product ID, full title, set code, set name, collector number and compatible finish. A blank number must be explicitly present in the file and blank in the product record. An incoming Scryfall ID prevents a source-only match. The importer keeps the seller's language and flags disagreement with `printedLanguage` for physical review.
+
+Product-only matches have `matchStatus: "source"` and leave the Scryfall ID empty. They may enter the inventory draft if all listing checks pass. Use the all-rows report to preserve the distinction. Workflows requiring an exact printing should hold these rows until confirmed. The simple ready CSV carries the product ID and labels but omits match status.
+
 ## Supply your own JSON
 
 Use an array of objects. Here are two fictional printings that share a product ID.
@@ -49,7 +65,7 @@ Use an array of objects. Here are two fictional printings that share a product I
 ]
 ```
 
-Every entry needs `name`, `setCode`, `number` and a nonempty `finishes` array. Use strings for IDs and collector numbers to preserve leading zeroes, stars and suffixes. Optional fields include `productId` (Cardmarket), `scryfallId`, `setName`, `nameEs`, `scryfallIdEs`, `aliases` (other card names), `setAliases` (other set names) and `languages` (explicit list of permitted language codes).
+Every printing needs `name`, `setCode`, `number` and a nonempty `finishes` array. Use strings for IDs and collector numbers to preserve leading zeroes, stars and suffixes. Optional fields include `productId` (Cardmarket), `scryfallId`, `setName`, `nameEs`, `scryfallIdEs`, `aliases` (other card names), `setAliases` (other set names) and `languages` (explicit list of permitted language codes).
 
 ## Use the matcher
 
@@ -67,6 +83,7 @@ The matcher checks every supplied printing field after Unicode NFC, whitespace a
 | Result | Meaning |
 |---|---|
 | `matched` | One printing agrees with the supplied details and has a matching product ID, Scryfall ID or set plus collector number. Read `match` for the entry. |
+| `source` | The full product details agree with the source record. No printing ID is inferred. Check listing status separately. |
 | `ambiguous` | Several printings remain possible or a strong identifier is missing. Inspect `candidates`. |
 | `unmatched` | No indexed printing was found. Check the identifiers, column mapping and catalogue date. |
 | `conflict` | The fields disagree. The returned candidates show the initial lookup for review. |

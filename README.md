@@ -16,11 +16,13 @@ Turn a shop spreadsheet into a checked inventory draft. The importer runs locall
 
 | Status | Meaning |
 | --- | --- |
-| Ready | The row passed the active checks. Consult the catalogue indicator for whether a printing was verified. |
+| Ready | The row passed the active checks. The catalogue summary separates verified printings from source product matches. |
 | Review | Missing data, zero stock, duplicate listing, unresolved printing, special copy, past import error or a field that needs human judgement. |
 | Invalid | A structurally usable row contains a broken price, inconsistent currency, invalid quantity, unusable product ID or missing identity. |
 
 A broken file structure stops the whole import. The parser reports the source line for malformed quotes and unequal column counts. It recognises comma, semicolon, tab and pipe separators, quoted newlines, Excel separator directives, UTF-8 and an optional Windows-1252 fallback.
+
+With the optional [Cardmarket product checks](CATALOG.md#optional-cardmarket-product-checks), a product can be identified even when its Scryfall printing is unresolved. Search for `source` in the preview to find these rows. The importer retains the product details and leaves the printing ID blank. A discrepancy in printed language puts the listing on hold. Check the physical copy before making corrections.
 
 ## Compatibility
 
@@ -71,6 +73,7 @@ Use `--map ../columns.json` for repeated imports with custom headers. Values are
 node --test
 node tools/build.mjs
 node tools/build.mjs --check
+python -B test/test_builder.py
 ```
 
 Edit the sources in `src/`, `index.html` and `style.css`, then regenerate the standalone file before committing. The build only reads named sources and hashes the embedded script for the page's content security policy. The app contains no analytics, persistence or network calls.

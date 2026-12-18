@@ -90,9 +90,16 @@ function normalise(row, map, matcher, defaultCurrency, profile) {
   else if (matcher) {
     const result = matcher(item);
     matchStatus = result.status;
+    // A missing collector-number column is different from a verified blank.
+    if (matchStatus === 'source' && raw.number == null) matchStatus = 'conflict';
     if (matchStatus === 'matched') {
       for (const k of ['name','productId','scryfallId','setCode','setName','number']) {
         if (!item[k] && result.match[k] != null) item[k] = String(result.match[k]);
+      }
+    } else if (matchStatus === 'source') {
+      const printed = result.match.printedLanguage;
+      if (printed && languages.get(token(printed)) !== item.language) {
+        review('Check printed language. Catalogue shows ' + printed + '. Confirm the physical copy.');
       }
     } else if (matchStatus === 'ambiguous') review('Ambiguous printing. Add the exact version or ID.');
     else if (matchStatus === 'conflict') review('Catalogue conflict. Check IDs, name, set, number, language and finish.');

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m5xsvt/25Zh64fqoiwXX5gtzdj3TXJbnHNGmnD+lNhU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g2y+pFthJWvhbx8SneIdpYZPxAQMk+MO5ssRTAKyn/k='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:,">
   <style>
 /* Local system fonts keep the application usable without a connection. */
@@ -746,9 +746,18 @@ const includes = (values, target) => values.some(value => key(value) === target)
 function assertEntry(item, index) {
   const invalid = field => { throw new TypeError(`Invalid catalogue entry ${index + 1}: ${field}`); };
   if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('expected an object');
-  for (const field of ['name', 'setCode', 'number']) {
+  if ('sourceProduct' in item) {
+    if (item.sourceProduct !== true || !/^[1-9]\d*$/.test(item.productId) ||
+        typeof item.number !== 'string' || !key(item.setName) ||
+        item.scryfallId || item.scryfallIdEs || item.powerTools ||
+        item.aliases || item.setAliases || item.languages || item.nameEs) invalid('sourceProduct');
+    if (item.printedLanguage != null && (typeof item.printedLanguage !== 'string' ||
+        !key(item.printedLanguage))) invalid('printedLanguage');
+  }
+  for (const field of ['name', 'setCode']) {
     if (!key(item[field])) invalid(field);
   }
+  if (!item.sourceProduct && !key(item.number)) invalid('number');
   for (const field of ['name', 'nameEs', 'scryfallId', 'scryfallIdEs', 'setCode', 'setName']) {
     if (item[field] != null && typeof item[field] !== 'string') invalid(field);
   }
@@ -791,8 +800,19 @@ function indexValue(index, k, item) {
 function createCatalog(entries) {
   if (!Array.isArray(entries)) throw new TypeError('Expected an array of catalogue entries');
   const product = new Map(), scryfall = new Map(), name = new Map(), collector = new Map();
+  const source = new Map();
   for (const [i, item] of entries.entries()) {
     assertEntry(item, i);
+    // Product-only records never populate the printing or collector indexes.
+    // Reject overlapping IDs in either input order rather than masking a conflict.
+    const id = key(item.productId);
+    if (source.has(id) || (item.sourceProduct && product.has(id))) {
+      throw new TypeError(`Overlapping source product ID at catalogue entry ${i + 1}`);
+    }
+    if (item.sourceProduct) {
+      source.set(id, item);
+      continue;
+    }
     indexValue(product, key(item.productId), item);
     for (const id of ids(item)) indexValue(scryfall, key(id), item);
     for (const label of names(item)) indexValue(name, key(label), item);
@@ -805,6 +825,16 @@ function createCatalog(entries) {
     const productId = key(row.productId), scryfallId = key(row.scryfallId);
     const setCode = key(row.setCode), setName = key(row.setName), number = key(row.number);
     const label = key(row.name), finish = key(row.finish), language = key(row.language);
+    const record = source.get(productId);
+    if (record) {
+      const candidates = [record];
+      // Only a complete, exact vendor tuple can verify the source product.
+      // A deliberately blank number is significant. Never infer a printing ID.
+      if (scryfallId || label !== key(record.name) || setCode !== key(record.setCode) ||
+          setName !== key(record.setName) || row.number == null || number !== key(record.number) ||
+          !includes(record.finishes, finish)) return { status: 'conflict', candidates };
+      return { status: 'source', candidates, match: record };
+    }
     const numbered = (setCode || setName) && number;
     const strong = productId || scryfallId || numbered;
     const hit = (productId && product.get(productId)) ||
@@ -974,9 +1004,16 @@ function normalise(row, map, matcher, defaultCurrency, profile) {
   else if (matcher) {
     const result = matcher(item);
     matchStatus = result.status;
+    // A missing collector-number column is different from a verified blank.
+    if (matchStatus === 'source' && raw.number == null) matchStatus = 'conflict';
     if (matchStatus === 'matched') {
       for (const k of ['name','productId','scryfallId','setCode','setName','number']) {
         if (!item[k] && result.match[k] != null) item[k] = String(result.match[k]);
+      }
+    } else if (matchStatus === 'source') {
+      const printed = result.match.printedLanguage;
+      if (printed && languages.get(token(printed)) !== item.language) {
+        review('Check printed language. Catalogue shows ' + printed + '. Confirm the physical copy.');
       }
     } else if (matchStatus === 'ambiguous') review('Ambiguous printing. Add the exact version or ID.');
     else if (matchStatus === 'conflict') review('Catalogue conflict. Check IDs, name, set, number, language and finish.');
@@ -1115,7 +1152,7 @@ function startImporter() {
     ui('catalog').hidden = Boolean(file?.demo);
 
     ui('catalogInfo').textContent = catalog
-      ? catalog.name + ' · ' + number(catalog.count) + ' printings'
+      ? catalog.name + ' · ' + number(catalog.count) + ' catalogue records'
       : file ? 'Printing matches are unchecked. “Ready” covers the file checks only. Add a catalogue JSON to verify printings.'
         : 'Add a local catalogue JSON to verify exact printings and finishes.';
     ui('catalogChoose').textContent = catalog ? 'Replace catalogue' : 'Add catalogue';
@@ -1143,16 +1180,18 @@ function startImporter() {
     ui('delimiter').options[0].textContent = 'Auto (' + separators[file.table.delimiter] + ')';
     renderMapping();
     const counts = { all: result.rows.length, ready: 0, review: 0, invalid: 0 };
-    let units = 0, matched = 0, readyUnits = 0;
+    let units = 0, matched = 0, source = 0, readyUnits = 0;
     for (const row of result.rows) {
       counts[row.status]++;
       if (row.matchStatus === 'matched') matched++;
+      if (row.matchStatus === 'source') source++;
       if (Number.isInteger(row.item.quantity)) units += row.item.quantity;
       if (row.status === 'ready') readyUnits += row.item.quantity;
     }
     ui('stockSummary').textContent = [
       result.emptyFoilIsRegular ? 'PowerTools stock · blank foil flags mean nonfoil' : '',
       result.catalogueChecked ? number(matched) + ' of ' + number(counts.all) + ' rows matched to printings' : '',
+      source ? number(source) + ' matched to source products only (no Scryfall link)' : '',
       file.map.quantity === undefined ? 'No quantity column mapped' :
         number(units) + ' reported units · ' + number(readyUnits) + ' ready'
     ].filter(Boolean).join(' · ');
@@ -1300,7 +1339,7 @@ function startImporter() {
     visible = [];
     for (const [index, row] of result.rows.entries()) {
       if (filter !== 'all' && row.status !== filter) continue;
-      if (term && ![row.line, ...Object.values(row.item), ...row.issues].join(' ').toLowerCase().includes(term)) continue;
+      if (term && ![row.line, row.matchStatus, ...Object.values(row.item), ...row.issues].join(' ').toLowerCase().includes(term)) continue;
       visible.push(index);
     }
     for (const button of document.querySelectorAll('[data-filter]')) {
@@ -1315,7 +1354,7 @@ function startImporter() {
     body.replaceChildren();
     const first = page * pageSize;
     for (const index of visible.slice(first, first + pageSize)) {
-      const { item, line, status, issues } = result.rows[index];
+      const { item, line, status, issues, matchStatus } = result.rows[index];
       const tr = element('tr');
       const cell = (text, detail) => {
         const td = element('td', text);
@@ -1330,6 +1369,7 @@ function startImporter() {
       const card = cell();
       card.append(element('strong', item.name || identity || 'Unknown card'));
       if (summary) card.append(element('small', summary));
+      if (matchStatus === 'source') card.append(element('small', 'Source product only · no Scryfall link'));
       cell([item.language, item.condition].filter(Boolean).join(' · ') || '—', item.finish);
       cell(item.quantity === '' || item.quantity == null ? '—' : item.quantity);
       cell(item.price === '' || item.price == null ? '—' : [item.price, item.currency].filter(Boolean).join(' '));

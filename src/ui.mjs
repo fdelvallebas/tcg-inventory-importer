@@ -74,7 +74,7 @@ function startImporter() {
     ui('catalog').hidden = Boolean(file?.demo);
 
     ui('catalogInfo').textContent = catalog
-      ? catalog.name + ' · ' + number(catalog.count) + ' printings'
+      ? catalog.name + ' · ' + number(catalog.count) + ' catalogue records'
       : file ? 'Printing matches are unchecked. “Ready” covers the file checks only. Add a catalogue JSON to verify printings.'
         : 'Add a local catalogue JSON to verify exact printings and finishes.';
     ui('catalogChoose').textContent = catalog ? 'Replace catalogue' : 'Add catalogue';
@@ -102,16 +102,18 @@ function startImporter() {
     ui('delimiter').options[0].textContent = 'Auto (' + separators[file.table.delimiter] + ')';
     renderMapping();
     const counts = { all: result.rows.length, ready: 0, review: 0, invalid: 0 };
-    let units = 0, matched = 0, readyUnits = 0;
+    let units = 0, matched = 0, source = 0, readyUnits = 0;
     for (const row of result.rows) {
       counts[row.status]++;
       if (row.matchStatus === 'matched') matched++;
+      if (row.matchStatus === 'source') source++;
       if (Number.isInteger(row.item.quantity)) units += row.item.quantity;
       if (row.status === 'ready') readyUnits += row.item.quantity;
     }
     ui('stockSummary').textContent = [
       result.emptyFoilIsRegular ? 'PowerTools stock · blank foil flags mean nonfoil' : '',
       result.catalogueChecked ? number(matched) + ' of ' + number(counts.all) + ' rows matched to printings' : '',
+      source ? number(source) + ' matched to source products only (no Scryfall link)' : '',
       file.map.quantity === undefined ? 'No quantity column mapped' :
         number(units) + ' reported units · ' + number(readyUnits) + ' ready'
     ].filter(Boolean).join(' · ');
@@ -259,7 +261,7 @@ function startImporter() {
     visible = [];
     for (const [index, row] of result.rows.entries()) {
       if (filter !== 'all' && row.status !== filter) continue;
-      if (term && ![row.line, ...Object.values(row.item), ...row.issues].join(' ').toLowerCase().includes(term)) continue;
+      if (term && ![row.line, row.matchStatus, ...Object.values(row.item), ...row.issues].join(' ').toLowerCase().includes(term)) continue;
       visible.push(index);
     }
     for (const button of document.querySelectorAll('[data-filter]')) {
@@ -274,7 +276,7 @@ function startImporter() {
     body.replaceChildren();
     const first = page * pageSize;
     for (const index of visible.slice(first, first + pageSize)) {
-      const { item, line, status, issues } = result.rows[index];
+      const { item, line, status, issues, matchStatus } = result.rows[index];
       const tr = element('tr');
       const cell = (text, detail) => {
         const td = element('td', text);
@@ -289,6 +291,7 @@ function startImporter() {
       const card = cell();
       card.append(element('strong', item.name || identity || 'Unknown card'));
       if (summary) card.append(element('small', summary));
+      if (matchStatus === 'source') card.append(element('small', 'Source product only · no Scryfall link'));
       cell([item.language, item.condition].filter(Boolean).join(' · ') || '—', item.finish);
       cell(item.quantity === '' || item.quantity == null ? '—' : item.quantity);
       cell(item.price === '' || item.price == null ? '—' : [item.price, item.currency].filter(Boolean).join(' '));

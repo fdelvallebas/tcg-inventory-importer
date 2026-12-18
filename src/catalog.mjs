@@ -10,9 +10,18 @@ const includes = (values, target) => values.some(value => key(value) === target)
 function assertEntry(item, index) {
   const invalid = field => { throw new TypeError(`Invalid catalogue entry ${index + 1}: ${field}`); };
   if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('expected an object');
-  for (const field of ['name', 'setCode', 'number']) {
+  if ('sourceProduct' in item) {
+    if (item.sourceProduct !== true || !/^[1-9]\d*$/.test(item.productId) ||
+        typeof item.number !== 'string' || !key(item.setName) ||
+        item.scryfallId || item.scryfallIdEs || item.powerTools ||
+        item.aliases || item.setAliases || item.languages || item.nameEs) invalid('sourceProduct');
+    if (item.printedLanguage != null && (typeof item.printedLanguage !== 'string' ||
+        !key(item.printedLanguage))) invalid('printedLanguage');
+  }
+  for (const field of ['name', 'setCode']) {
     if (!key(item[field])) invalid(field);
   }
+  if (!item.sourceProduct && !key(item.number)) invalid('number');
   for (const field of ['name', 'nameEs', 'scryfallId', 'scryfallIdEs', 'setCode', 'setName']) {
     if (item[field] != null && typeof item[field] !== 'string') invalid(field);
   }
@@ -55,8 +64,19 @@ function indexValue(index, k, item) {
 export function createCatalog(entries) {
   if (!Array.isArray(entries)) throw new TypeError('Expected an array of catalogue entries');
   const product = new Map(), scryfall = new Map(), name = new Map(), collector = new Map();
+  const source = new Map();
   for (const [i, item] of entries.entries()) {
     assertEntry(item, i);
+    // Product-only records never populate the printing or collector indexes.
+    // Reject overlapping IDs in either input order rather than masking a conflict.
+    const id = key(item.productId);
+    if (source.has(id) || (item.sourceProduct && product.has(id))) {
+      throw new TypeError(`Overlapping source product ID at catalogue entry ${i + 1}`);
+    }
+    if (item.sourceProduct) {
+      source.set(id, item);
+      continue;
+    }
     indexValue(product, key(item.productId), item);
     for (const id of ids(item)) indexValue(scryfall, key(id), item);
     for (const label of names(item)) indexValue(name, key(label), item);
@@ -69,6 +89,16 @@ export function createCatalog(entries) {
     const productId = key(row.productId), scryfallId = key(row.scryfallId);
     const setCode = key(row.setCode), setName = key(row.setName), number = key(row.number);
     const label = key(row.name), finish = key(row.finish), language = key(row.language);
+    const record = source.get(productId);
+    if (record) {
+      const candidates = [record];
+      // Only a complete, exact vendor tuple can verify the source product.
+      // A deliberately blank number is significant. Never infer a printing ID.
+      if (scryfallId || label !== key(record.name) || setCode !== key(record.setCode) ||
+          setName !== key(record.setName) || row.number == null || number !== key(record.number) ||
+          !includes(record.finishes, finish)) return { status: 'conflict', candidates };
+      return { status: 'source', candidates, match: record };
+    }
     const numbered = (setCode || setName) && number;
     const strong = productId || scryfallId || numbered;
     const hit = (productId && product.get(productId)) ||

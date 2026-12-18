@@ -48,7 +48,7 @@ function run() {
   }
   const matcher = values.catalog ? createCatalog(JSON.parse(readFileSync(values.catalog,'utf8'))) : undefined;
   const result = convert(table,{ matcher, map, defaultCurrency:values.currency });
-  const counts = { rows:result.rows.length, ready:0, review:0, invalid:0, matched:0, unchecked:0, unmatched:0, conflict:0, ambiguous:0 };
+  const counts = { rows:result.rows.length, ready:0, review:0, invalid:0, matched:0, source:0, unchecked:0, unmatched:0, conflict:0, ambiguous:0 };
   for (const row of result.rows) {
     counts[row.status]++;
     counts[row.matchStatus]++;
