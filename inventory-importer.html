@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hhYXkFrm4rf918x27y3XWuO/hJMZ/31srVdEkjObaoY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m5xsvt/25Zh64fqoiwXX5gtzdj3TXJbnHNGmnD+lNhU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="data:,">
   <style>
 /* Local system fonts keep the application usable without a connection. */
@@ -673,6 +673,20 @@ for (const [key, label, names] of definitions) {
   for (const name of names) aliases.set(normalise(name), key);
 }
 
+// Distinguish the full singles stock download from the PowerTools example,
+// product catalogue, error reports and ordinary spreadsheets. Only the full
+// export has a verified empty/true encoding for isFoil.
+function isPowerToolsStock(headers) {
+  const names = new Set(headers.map(h => h.trim().toLowerCase()));
+  return ['cardmarketid','quantity','name','set','setcode','cn','condition','language',
+    'isfoil','isplayset','issigned','price','comment','namede','namees','namefr',
+    'nameit','rarity','listedat'].every(h => names.has(h));
+}
+
+function hasMultipleListingIds(headers) {
+  return headers.filter(h => aliases.get(normalise(h)) === 'listingId').length > 1;
+}
+
 /** Multiple plausible columns for a field require an explicit choice. */
 function autoMap(headers) {
   const mapped = {};
@@ -680,7 +694,7 @@ function autoMap(headers) {
   // The PowerTools example uses "set" for a full expansion name. In
   // other files "set" could be a code, so leave that decision to the user.
   const columns = new Set(headers.map(normalise));
-  const powerTools = ['idproduct','quantity','isfoil','isplayset','isfirsted']
+  const powerTools = isPowerToolsStock(headers) || ['idproduct','quantity','isfoil','isplayset','isfirsted']
     .every(column => columns.has(column));
   for (const [index, header] of headers.entries()) {
     const key = powerTools && normalise(header) === 'set' ? 'setName'
@@ -717,7 +731,7 @@ function readFields(cells, map) {
   return fields;
 }
 
-return {FIELDS,autoMap,readFields};
+return {FIELDS,isPowerToolsStock,hasMultipleListingIds,autoMap,readFields};
 })();
 const mod_catalog = (() => {
 // Printing identity is separate from seller listing IDs, language, condition and price.
@@ -868,10 +882,10 @@ const DEMO_CATALOG = [
 return {DEMO,DEMO_CATALOG};
 })();
 const mod_import = (() => {
-const { autoMap, FIELDS, readFields } = mod_fields;
+const { autoMap, FIELDS, hasMultipleListingIds, isPowerToolsStock, readFields } = mod_fields;
 
 const token = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu,'')
-  .trim().toLowerCase().replace(/[\s_-]+/g,'');
+  .trim().toLowerCase().replace(/[\s_]+/g,'').replace(/([a-z])-(?=[a-z])/g,'$1');
 const aliases = groups => new Map(Object.entries(groups).flatMap(([code, names]) =>
   [code, ...names.split('|')].map(name => [token(name), code])));
 
@@ -916,7 +930,7 @@ function pricing(item, defaultCurrency, header, review, invalid) {
   } else item.price = String(Number(parts[1])) + '.' + (parts[2] || '').padEnd(2,'0');
 }
 
-function normalise(row, map, matcher, defaultCurrency, priceHeader) {
+function normalise(row, map, matcher, defaultCurrency, profile) {
   const raw = readFields(row.cells, map);
   const item = Object.fromEntries(fieldKeys.map(key => [key, raw[key] ?? '']));
   const issues = [];
@@ -930,7 +944,9 @@ function normalise(row, map, matcher, defaultCurrency, priceHeader) {
     item.quantity = Number(item.quantity);
     if (!item.quantity) review('Zero quantity. Confirm the item is out of stock.');
   }
-  pricing(item, defaultCurrency, priceHeader, review, invalid);
+  pricing(item, defaultCurrency, profile.priceHeader, review, invalid);
+  if (profile.ambiguousListingId) review('Multiple listing ID columns. Map the seller’s unique listing ID.');
+  if (profile.emptyFoilIsRegular && raw.finish === '') item.finish = 'nonfoil';
   if (item.sourceError) review('Previous import failed. Check the original error and confirm the corrected row.');
   item.setCode = item.setCode.toUpperCase();
   item.scryfallId = item.scryfallId.toLowerCase();
@@ -974,10 +990,15 @@ function normalise(row, map, matcher, defaultCurrency, priceHeader) {
 
 /** A dry run. The same snapshot always produces the same result. Never merge stock implicitly. */
 function convert(table, { map = autoMap(table.headers), matcher, defaultCurrency = 'EUR' } = {}) {
-  const priceHeader = table.headers[map.price] || '';
+  const powerTools = isPowerToolsStock(table.headers);
+  const profile = {
+    priceHeader: table.headers[map.price] || '',
+    ambiguousListingId: hasMultipleListingIds(table.headers) && !table.headers[map.listingId],
+    emptyFoilIsRegular: powerTools && table.headers[map.finish]?.toLowerCase() === 'isfoil'
+  };
   const seen = new Map();
   const rows = table.rows.map(row => {
-    const result = normalise(row, map, matcher, defaultCurrency, priceHeader);
+    const result = normalise(row, map, matcher, defaultCurrency, profile);
     const i = result.item;
     const key = i.listingId ? 'sku:' + i.listingId : 'row:' + JSON.stringify(i);
     const first = seen.get(key);
@@ -992,6 +1013,7 @@ function convert(table, { map = autoMap(table.headers), matcher, defaultCurrency
   });
   const used = new Set(Object.values(map).filter(v => v !== '' && v != null).map(Number));
   return { version: 1, catalogueChecked: !!matcher, defaultCurrency,
+    emptyFoilIsRegular: !!profile.emptyFoilIsRegular,
     unmappedHeaders: table.headers.filter((h,i) => !used.has(i)), rows };
 }
 
@@ -1129,6 +1151,7 @@ function startImporter() {
       if (row.status === 'ready') readyUnits += row.item.quantity;
     }
     ui('stockSummary').textContent = [
+      result.emptyFoilIsRegular ? 'PowerTools stock · blank foil flags mean nonfoil' : '',
       result.catalogueChecked ? number(matched) + ' of ' + number(counts.all) + ' rows matched to printings' : '',
       file.map.quantity === undefined ? 'No quantity column mapped' :
         number(units) + ' reported units · ' + number(readyUnits) + ' ready'

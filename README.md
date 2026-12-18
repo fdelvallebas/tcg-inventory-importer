@@ -24,7 +24,7 @@ A broken file structure stops the whole import. The parser reports the source li
 
 ## Compatibility
 
-- **TCG PowerTools** — supports the official example's column layout, including the expansion name in `set`, product ID, language, flags and condition. Confirm prices and units for playsets. The vendor's product catalogue contains no available stock. A past error report is for review only. Its generic price column stays unmapped. Verify your actual stock export in preview before relying on its mapping.
+- **TCG PowerTools** — supports the Magic singles stock download and the official example layout. In the full stock format, `set` is the expansion name and a blank `isFoil` means nonfoil. The importer checks for the [complete stock header](src/fields.mjs) and displays this interpretation. Other layouts keep blank finishes on hold. Confirm prices and units for playsets. The product catalogue has no stock quantities. A past error report is for review only. Its generic price column stays unmapped.
 - **ManaBox** — reads collection columns, foil state, language, collector number, condition and Scryfall IDs. Purchase prices are never automatically selected as selling prices.
 - **Cardmarket-style data and custom files** — recognises common English and Spanish headings. Review unknown fields manually. No marketplace credentials or API access are required. No automated sync or protection against simultaneous cross-channel sales is provided.
 - **Games** — the optional builder targets physical Magic singles. The importer can process other compatible inventory tables, but it does not understand every game's special treatments or grading scales.
@@ -41,7 +41,9 @@ The ready CSV is UTF-8 with a BOM. It includes these fields in the order defined
 
 Prices use major currency units and two decimal places. Both `1,25` and `1.25` mean one and a quarter. Thousands separators are rejected. EUR is the default for unlabelled prices. USD and GBP are also available. The tool does no currency conversion. Preserve identifier columns as text when opening CSVs in a spreadsheet.
 
-A card name alone cannot identify a printing. A product ID, Scryfall ID or set plus collector number is required. Repeated listing IDs and identical normalised rows without listing IDs are held for review. Quantities are never summed across listings. An absent row never means deletion.
+A card name alone cannot identify a printing. A product ID, Scryfall ID or set plus collector number is required. Repeated listing IDs and identical normalised rows without listing IDs are held for review. If several columns could be the listing ID, choose one in Column mapping. Quantities are never summed across listings. An absent row never means deletion.
+
+The PowerTools stock layout has a Cardmarket product ID but no unique seller listing ID. Two listings can share a product and differ in finish, condition or language. Treat this as a snapshot. Never use product ID alone to update stock. Check the original file against the unfiltered stock screen and verify the currency before using the draft.
 
 The all-rows reports include line, status, match status and reasons. They contain mapped data and any enriched identifiers. Unmapped cell contents are excluded. Formula-like values are held and prefixed with an apostrophe in CSV output. JSON retains the normalised strings. Treat all exported files as private.
 

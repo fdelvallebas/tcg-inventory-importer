@@ -110,6 +110,7 @@ function startImporter() {
       if (row.status === 'ready') readyUnits += row.item.quantity;
     }
     ui('stockSummary').textContent = [
+      result.emptyFoilIsRegular ? 'PowerTools stock · blank foil flags mean nonfoil' : '',
       result.catalogueChecked ? number(matched) + ' of ' + number(counts.all) + ' rows matched to printings' : '',
       file.map.quantity === undefined ? 'No quantity column mapped' :
         number(units) + ' reported units · ' + number(readyUnits) + ' ready'

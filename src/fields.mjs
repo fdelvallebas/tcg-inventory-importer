@@ -70,6 +70,20 @@ for (const [key, label, names] of definitions) {
   for (const name of names) aliases.set(normalise(name), key);
 }
 
+// Distinguish the full singles stock download from the PowerTools example,
+// product catalogue, error reports and ordinary spreadsheets. Only the full
+// export has a verified empty/true encoding for isFoil.
+export function isPowerToolsStock(headers) {
+  const names = new Set(headers.map(h => h.trim().toLowerCase()));
+  return ['cardmarketid','quantity','name','set','setcode','cn','condition','language',
+    'isfoil','isplayset','issigned','price','comment','namede','namees','namefr',
+    'nameit','rarity','listedat'].every(h => names.has(h));
+}
+
+export function hasMultipleListingIds(headers) {
+  return headers.filter(h => aliases.get(normalise(h)) === 'listingId').length > 1;
+}
+
 /** Multiple plausible columns for a field require an explicit choice. */
 export function autoMap(headers) {
   const mapped = {};
@@ -77,7 +91,7 @@ export function autoMap(headers) {
   // The PowerTools example uses "set" for a full expansion name. In
   // other files "set" could be a code, so leave that decision to the user.
   const columns = new Set(headers.map(normalise));
-  const powerTools = ['idproduct','quantity','isfoil','isplayset','isfirsted']
+  const powerTools = isPowerToolsStock(headers) || ['idproduct','quantity','isfoil','isplayset','isfirsted']
     .every(column => columns.has(column));
   for (const [index, header] of headers.entries()) {
     const key = powerTools && normalise(header) === 'set' ? 'setName'

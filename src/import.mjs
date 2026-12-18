@@ -1,7 +1,7 @@
-import { autoMap, FIELDS, readFields } from './fields.mjs';
+import { autoMap, FIELDS, hasMultipleListingIds, isPowerToolsStock, readFields } from './fields.mjs';
 
 const token = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu,'')
-  .trim().toLowerCase().replace(/[\s_-]+/g,'');
+  .trim().toLowerCase().replace(/[\s_]+/g,'').replace(/([a-z])-(?=[a-z])/g,'$1');
 const aliases = groups => new Map(Object.entries(groups).flatMap(([code, names]) =>
   [code, ...names.split('|')].map(name => [token(name), code])));
 
@@ -46,7 +46,7 @@ function pricing(item, defaultCurrency, header, review, invalid) {
   } else item.price = String(Number(parts[1])) + '.' + (parts[2] || '').padEnd(2,'0');
 }
 
-function normalise(row, map, matcher, defaultCurrency, priceHeader) {
+function normalise(row, map, matcher, defaultCurrency, profile) {
   const raw = readFields(row.cells, map);
   const item = Object.fromEntries(fieldKeys.map(key => [key, raw[key] ?? '']));
   const issues = [];
@@ -60,7 +60,9 @@ function normalise(row, map, matcher, defaultCurrency, priceHeader) {
     item.quantity = Number(item.quantity);
     if (!item.quantity) review('Zero quantity. Confirm the item is out of stock.');
   }
-  pricing(item, defaultCurrency, priceHeader, review, invalid);
+  pricing(item, defaultCurrency, profile.priceHeader, review, invalid);
+  if (profile.ambiguousListingId) review('Multiple listing ID columns. Map the seller’s unique listing ID.');
+  if (profile.emptyFoilIsRegular && raw.finish === '') item.finish = 'nonfoil';
   if (item.sourceError) review('Previous import failed. Check the original error and confirm the corrected row.');
   item.setCode = item.setCode.toUpperCase();
   item.scryfallId = item.scryfallId.toLowerCase();
@@ -104,10 +106,15 @@ function normalise(row, map, matcher, defaultCurrency, priceHeader) {
 
 /** A dry run. The same snapshot always produces the same result. Never merge stock implicitly. */
 export function convert(table, { map = autoMap(table.headers), matcher, defaultCurrency = 'EUR' } = {}) {
-  const priceHeader = table.headers[map.price] || '';
+  const powerTools = isPowerToolsStock(table.headers);
+  const profile = {
+    priceHeader: table.headers[map.price] || '',
+    ambiguousListingId: hasMultipleListingIds(table.headers) && !table.headers[map.listingId],
+    emptyFoilIsRegular: powerTools && table.headers[map.finish]?.toLowerCase() === 'isfoil'
+  };
   const seen = new Map();
   const rows = table.rows.map(row => {
-    const result = normalise(row, map, matcher, defaultCurrency, priceHeader);
+    const result = normalise(row, map, matcher, defaultCurrency, profile);
     const i = result.item;
     const key = i.listingId ? 'sku:' + i.listingId : 'row:' + JSON.stringify(i);
     const first = seen.get(key);
@@ -122,6 +129,7 @@ export function convert(table, { map = autoMap(table.headers), matcher, defaultC
   });
   const used = new Set(Object.values(map).filter(v => v !== '' && v != null).map(Number));
   return { version: 1, catalogueChecked: !!matcher, defaultCurrency,
+    emptyFoilIsRegular: !!profile.emptyFoilIsRegular,
     unmappedHeaders: table.headers.filter((h,i) => !used.has(i)), rows };
 }
 
