@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hhYXkFrm4rf918x27y3XWuO/hJMZ/31srVdEkjObaoY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <style>
+/* Local system fonts keep the application usable without a connection. */
+:root {
+  --ink: #143139;
+  --secondary: #526669;
+  --paper: #fff;
+  --line: #d7e1df;
+  --mist: #f3f7f6;
+  --teal: #07695e;
+  --deep: #075048;
+  color: var(--ink);
+  background: #f6f8f6;
+  font: 16px/1.5 system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+body { padding-bottom: 48px }
+[hidden] { display: none !important }
+.sr, .icons { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+:focus-visible { outline: 3px solid #22867c; outline-offset: 3px }
+[tabindex="-1"]:focus { outline: none }
+h1, h2, b, strong { line-height: 1.18 }
+h1 { font-size: clamp(30px, 3.2vw, 44px); font-weight: 720; letter-spacing: -.048em }
+h2 { font-size: 23px; letter-spacing: -.035em }
+p { color: var(--secondary) }
+button, input, select, textarea { font: inherit; color: inherit; max-width: 100%; background: var(--paper); min-width: 0 }
+button, select, input, textarea, #mapping, .catalog, .list { border: 1px solid var(--line) }
+button, select, input, textarea {
+  border-radius: 9px;
+  min-height: 40px;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+select, input, textarea { width: 100% }
+textarea { resize: vertical }
+button, select, summary { cursor: pointer }
+button, .privacy, .book, .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 630;
+  white-space: nowrap;
+}
+button { padding-inline: 15px; transition: background .12s, border-color .12s }
+button:disabled { opacity: .53; cursor: default }
+button svg, summary svg, .book svg, .find svg, .privacy svg {
+  fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  width: 18px; height: 18px; flex-shrink: 0;
+}
+.primary { background: var(--teal); color: white; border-color: var(--teal) }
+.primary:enabled:hover { background: var(--deep) }
+.secondary { border-color: #b7c9c6; box-shadow: 0 1px 2px #123e4b0d }
+.secondary:enabled:hover { background: #eff8f5; border-color: #7daba5 }
+.quiet { color: var(--secondary); border-color: transparent; background: transparent; padding-inline: 9px }
+.quiet:enabled:hover, .filters button:hover { color: var(--deep); background: #e6f2ef }
+.spacer { flex: 1; min-width: 0 }
+.wrap { width: min(1190px, 94%); margin-inline: auto }
+.row, .bar, .actions, .meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.actions { gap: 10px }
+.mast { background: white; border-bottom: 1px solid var(--line) }
+.bar { min-height: 77px; gap: 21px; flex-wrap: nowrap }
+.brand { font-size: 23px; letter-spacing: -.045em; font-weight: 750 }
+.product { padding-left: 21px; border-left: 1px solid var(--line); font-size: 15px; font-weight: 520; color: var(--secondary) }
+.privacy { color: var(--deep); font-size: 13px; font-weight: 590; gap: 5px }
+.privacy svg { width: 15px }
+#helpButton { color: var(--ink) }
+#start { max-width: 950px; margin: clamp(40px, 7vh, 105px) auto 0 }
+.intro { margin: 11px 0 30px; font-size: 17px; line-height: 1.56 }
+#drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(24px, 4vw, 65px);
+  padding: clamp(35px, 6vh, 70px) 25px;
+  background: radial-gradient(ellipse at 27% 44%, #d2eae4 0%, transparent 48%), #eaf5f2;
+  outline: 1.5px dashed #7ca9a1;
+  outline-offset: -8px;
+  border: 1px solid #d5e8e4;
+  border-radius: 22px;
+}
+#drop.active { background: #c9ede4; outline: 3px solid var(--teal) }
+.art { width: min(38%, 307px); height: auto }
+#drop h2 { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -.04em }
+#drop p { margin: 8px 0 24px; font-size: 15px; color: #435d60 }
+#drop button { padding: 12px 19px; font-size: 15px; min-height: 48px }
+.catalog, #mapping, .list { background: var(--paper); border-radius: 15px; box-shadow: 0 2px 6px #14313905 }
+.catalog { padding: 20px 24px; margin-top: 20px }
+.catalog h2 { font-size: 17px; letter-spacing: -.019em }
+.catalog p { font-size: 14px; margin-top: 5px; overflow-wrap: anywhere }
+.optional, .sample { display: inline-block; vertical-align: middle; font-weight: 630; font-size: 12px; padding: 4px 8px; border-radius: 6px; letter-spacing: 0 }
+.optional { background: var(--mist); color: var(--secondary); margin-left: 6px }
+.sample { background: #fae7cd; color: #82420b }
+.book { width: 46px; height: 46px; border-radius: 12px; background: #eaf5f2; color: var(--teal) }
+.book svg { width: 23px; height: 23px }
+.footnote { text-align: center; font-size: 13px; margin-top: 22px }
+#notice, #progress { position: sticky; top: 10px; z-index: 1; font-size: 15px; margin-block: 16px; padding: 14px 18px; border-radius: 10px; overflow-wrap: anywhere }
+#notice { color: #8d2923; background: #fff1ef; border: 1px solid #edc9c1 }
+#progress { margin-inline: auto; width: fit-content; color: white; background: var(--ink); box-shadow: 0 3px 20px #0001 }
+#review { margin: 32px auto }
+#review h1 { font-size: clamp(27px, 3vw, 35px) }
+.meta { margin-top: 8px; color: var(--secondary); font-size: 14px; overflow-wrap: anywhere; gap: 8px }
+#catalogReview .catalog { padding: 14px 18px }
+#catalogReview .book { width: 35px; height: 35px }
+#catalogReview h2 { font-size: 15px }
+#catalogReview p { font-size: 13px; margin-top: 2px }
+.priceNote { padding: 14px 18px; margin-top: 10px; background: #fff3dc; border: 1px solid #edcd96; border-radius: 15px; color: #804711; font-size: 15px }
+.priceNote p { font-size: 13px; margin-top: 2px; color: inherit }
+#mapping { margin-top: 10px }
+summary {
+  padding: 16px 21px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  list-style: none;
+  border-radius: inherit;
+}
+summary::-webkit-details-marker { display: none }
+summary:hover { color: var(--teal) }
+summary svg:first-child { color: var(--teal) }
+.toggle { margin-left: auto }
+details[open] .toggle { transform: rotate(180deg) }
+#mappingCount { font-size: 13px; color: var(--secondary) }
+.mappingBody { padding: 0 20px 20px }
+.settings { padding: 16px 0; border-top: 1px solid var(--line); align-items: end }
+.mappingBody p, dialog p, dialog li { font-size: 14px; margin-bottom: 12px; overflow-wrap: anywhere }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(224px, 100%), 1fr)); gap: 12px; margin: 20px 0 }
+.fields label, .settings label { display: block; min-width: 0; font-size: 14px; font-weight: 630 }
+.fields :is(select, input, textarea), .settings select { display: block; margin-top: 5px; font-weight: 430 }
+.fields small { font-size: 12px; display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 430; color: var(--secondary) }
+.tools { margin: 28px 0 11px }
+.controls { justify-content: space-between; padding: 14px 18px }
+.filters { display: flex; align-items: center; gap: 4px; flex-wrap: wrap }
+.filters button { border: none; padding-inline: 12px; color: var(--secondary); gap: 6px }
+.filters [aria-pressed=true], .filters [aria-pressed=true]:hover { color: #fff; background: var(--ink) }
+.filters span { font-size: 12px; padding: 1px 6px; border-radius: 5px; background: #6b848926; font-weight: 570 }
+.filters [aria-pressed=true] span { background: #ffffff24 }
+.find { display: flex; align-items: center; position: relative; min-width: 0 }
+.find svg { position: absolute; left: 10px; color: var(--secondary); pointer-events: none }
+.find input { padding-left: 37px }
+.scroll { overflow: auto; max-height: 70vh; border-block: 1px solid var(--line) }
+table { width: 100%; min-width: 814px; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums }
+td, th { text-align: left; vertical-align: middle; padding: 13px 15px; max-width: 280px; overflow-wrap: anywhere }
+td:first-child, th:first-child { padding-left: 20px; color: var(--secondary) }
+th { position: sticky; top: 0; background: var(--mist); color: var(--secondary); padding-block: 10px; font-weight: 640; font-size: 13px }
+td:nth-child(2) { width: 24% }
+td:nth-child(6) { width: 26% }
+td small { display: block; color: var(--secondary); margin-top: 3px; line-height: 1.35; font-size: 12.5px }
+td:last-child button { min-height: 34px; padding: 6px 9px; color: var(--teal) }
+tbody tr:hover { background: #f9fbfa }
+tr + tr td { border-top: 1px solid #e8ecea }
+.status { display: inline-block; padding: 2px 8px; font-weight: 650; font-size: 12px; border-radius: 6px }
+.ready { background: #ddf5eb; color: #095947 }
+.review { background: #fff0d6; color: #894606 }
+.invalid { background: #ffe8e5; color: #a02923 }
+.pagination { padding: 12px 16px; color: var(--secondary); font-size: 14px; gap: 9px }
+dialog { width: min(560px, 95vw); max-height: 90vh; padding: 26px; border: none; border-radius: 15px; color: var(--ink) }
+dialog::backdrop { background: #0c303969 }
+dialog .heading { margin-bottom: 12px }
+dialog li { margin-bottom: 10px; color: var(--secondary) }
+dialog ol, .issues { padding-left: 23px }
+dialog li b { color: var(--ink) }
+#editor { width: min(850px, 95vw) }
+#editor .actions { position: sticky; bottom: -26px; padding: 12px 0; background: white; border-top: 1px solid var(--line) }
+#editor .fields small { white-space: normal; overflow-wrap: anywhere }
+.issues li { color: #8d3923 }
+@media (max-width: 830px) {
+  .bar { gap: 12px; min-height: 65px }
+  .product { display: none }
+  #drop { flex-direction: column; gap: 18px; text-align: center; padding: 28px 16px 32px }
+  #drop .actions { justify-content: center }
+  .art { width: min(56%, 230px) }
+  .catalog .actions, .priceNote .spacer { width: 100%; flex-basis: 100% }
+  .catalog { padding: 16px }
+  .heading > .actions, .tools .actions, .find { width: 100% }
+  .tools .actions button { flex: auto }
+  .intro { font-size: 15px; margin-bottom: 21px }
+  .wrap { width: 92% }
+  .controls { gap: 9px; padding: 12px }
+}
+@media (max-width: 560px) {
+  #helpButton span, .book { display: none }
+  .brand { font-size: 19px; gap: 4px }
+  .brand svg { width: 38px }
+  .bar { gap: 6px }
+  #start { margin-top: 26px }
+  #drop button { font-size: 14px; padding: 10px 12px }
+  .privacy { font-size: 12px }
+  #drop .actions button { width: min(100%, 290px); min-height: 42px }
+  #drop p { font-size: 14px; margin-bottom: 14px }
+  .catalog .actions button { flex: auto }
+  .optional { display: block; width: max-content; margin: 6px 0 2px }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; width: 100% }
+  .filters button { justify-content: space-between; padding-inline: 10px; min-height: 36px }
+  .tools .primary { width: 100% }
+  #mappingCount { font-size: 12px }
+  summary { padding: 14px; gap: 8px }
+  summary svg:first-child { display: none }
+  .pagination .spacer { flex-basis: 100% }
+  .pagination button { flex: 1 }
+  dialog { padding: 16px }
+  #editor .actions { bottom: -16px }
+  .heading .actions button { font-size: 13px }
+}
+
+</style>
+  <title>Inventory importer · Akihabara</title>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" width="0" height="0">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.4 2.7c-1 .6-1.4 1.1-1.4 2.2m0 3h.01"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M7 9l5-5 5 5M12 4v11"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M7 10l5 5 5-5M12 15V4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 5q5-2 9 .5Q16 3 21 5v14q-5-2-9 .5Q8 17 3 19ZM12 5.5V19"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+  </svg>
+
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 66 64" width="47" height="45" aria-hidden="true">
+          <g stroke="#122d36" stroke-linecap="round" stroke-linejoin="round">
+            <path fill="#ed984c" stroke-width="3.3" d="M33 10Q27 10 22 12L10 3Q4 14 6 27L3 37Q8 55 33 60Q58 55 63 37L60 27Q62 14 56 3L44 12Q39 10 33 10Z"/>
+            <path fill="#552f26" stroke-width="1.5" d="m12 12 6 5-8 5Zm42 0-6 5 8 5Z"/>
+            <path fill="#fff9ee" stroke="none" d="M6 37q12-6 20 1 7-13 14 0 8-7 20-1Q56 52 33 58 10 52 6 37"/>
+            <path fill="none" stroke="#fff9ee" stroke-width="3.8" d="m19 24 3 1m25-1-3 1"/>
+            <path fill="none" stroke-width="3.4" d="m18 30 5 2m25-2-5 2"/>
+            <path fill="#122d36" d="M28 39q5-2 10 0-1 5-5 5t-5-5Z"/>
+            <path fill="none" stroke-width="2.3" d="M33 44v2q-4 5-8 1m8-1q4 5 8 1"/>
+          </g>
+        </svg>
+        <span>Akihabara</span>
+      </div>
+      <span class="product">Inventory importer</span>
+      <div class="spacer"></div>
+      <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg> Local only</span>
+      <button class="quiet" id="helpButton" aria-label="How it works">
+        <svg aria-hidden="true"><use href="#help"/></svg><span>How it works</span>
+      </button>
+    </div>
+  </header>
+
+  <noscript>Enable JavaScript in your browser to read inventory files locally.</noscript>
+  <main class="wrap">
+    <div id="notice" role="alert" hidden></div>
+    <div id="progress" role="status" hidden></div>
+    <div id="workspace">
+      <input id="inventoryFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
+      <input id="catalogFile" type="file" accept=".json,application/json" hidden>
+      <section id="start" aria-labelledby="welcome">
+        <h1 id="welcome" tabindex="-1">Import your inventory</h1>
+        <p class="intro">Check your listings, fix mismatches and download a clean file. Your original stays untouched.</p>
+
+        <div id="drop">
+          <svg viewBox="0 0 340 234" class="art" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f9b979"/><stop offset="1" stop-color="#ffe2a9"/></linearGradient>
+              <linearGradient id="coast" x2="0" y2="1"><stop stop-color="#6ac5c3"/><stop offset="1" stop-color="#17626c"/></linearGradient>
+              <g id="frame">
+                <rect width="126" height="178" rx="11" fill="#153d46" stroke="#fef9eb" stroke-width="3"/>
+                <rect x="8" y="8" width="110" height="162" rx="5" fill="#ffe1a3"/>
+                <path d="M15 20h43m-43 5h24M15 145h96m-96 6h66" stroke="#22515a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="106" cy="22" r="6" fill="#c36b43"/>
+                <circle cx="94" cy="22" r="3" fill="#c36b43"/>
+              </g>
+              <path id="pine" d="M0 0h8L4-6h2L3-11h1L0-17l-4 6h1l-3 5h2l-4 6Z"/>
+              <path id="star" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9Z"/>
+            </defs>
+            <ellipse cx="168" cy="219" rx="123" ry="9" fill="#123d49" opacity=".09"/>
+            <g transform="translate(67 28) rotate(-17 63 150)">
+              <use href="#frame"/>
+              <path fill="#99cc9d" d="M12 33h102v103H12z"/>
+              <circle cx="40" cy="58" r="14" fill="#fff5c3"/>
+              <path fill="#538e70" d="M12 100q42-64 102-31v67H12Z"/>
+              <path fill="#255358" d="M12 113q49-56 102-21v44H12Z"/>
+              <g fill="#19414a">
+                <use href="#pine" transform="translate(33 121) scale(2.4)"/>
+                <use href="#pine" transform="translate(52 117) scale(3.4)"/>
+              </g>
+            </g>
+            <g transform="translate(146 28) rotate(17 63 150)">
+              <use href="#frame"/>
+              <path fill="url(#coast)" d="M12 33h102v103H12z"/>
+              <circle cx="86" cy="58" r="15" fill="#fff1ba"/>
+              <path fill="#fff1d2" d="M12 111Q90 31 114 91Q78 69 70 116Z"/>
+              <path fill="#226579" d="M12 113Q70 46 114 91Q83 77 93 118L12 136Z"/>
+              <path fill="#133f56" d="M12 122Q70 143 114 93V136H12Z"/>
+              <path fill="none" stroke="#addbcc" stroke-width="2" d="M66 125q24-2 42-19m-21 22q10-2 21-12"/>
+            </g>
+            <g transform="translate(102 16) rotate(-2 63 150) scale(1.05)">
+              <use href="#frame"/>
+              <path fill="url(#sky)" d="M12 33h102v103H12z"/>
+              <circle cx="83" cy="64" r="24" fill="#df6440"/>
+              <path d="M15 53h21m-5-5h13m29 19h34" stroke="#fff3cd" stroke-linecap="round" stroke-width="2.7"/>
+              <path fill="#397180" d="M12 101Q34 89 56 62h11q21 26 47 39v19H12Z"/>
+              <path fill="#fff6e2" d="M37 83 56 62h11l17 19-16-9 5 10-13-9-11 13 3-10Z"/>
+              <path fill="#78afa0" d="M12 102h102v34H12z"/>
+              <path fill="#24505e" d="M12 85q24 5 51 24H12Zm102 3q-16 0-42 17h42Z"/>
+              <path fill="#ffe3a2" d="M39 113h44v2H39zm14 6h38v2H53zm-8 5h22v2H45Z"/>
+              <g fill="#123a46">
+                <path d="M12 114l59 22H12Zm102-5-53 27h53Z"/>
+                <use href="#pine" transform="translate(24 125) scale(1.4)"/>
+                <use href="#pine" transform="translate(39 125)"/>
+                <use href="#pine" transform="translate(98 123) scale(1.4)"/>
+                <use href="#pine" transform="translate(83 130)"/>
+              </g>
+              <use href="#star" fill="#c16b38" transform="translate(102 159) scale(.8)"/>
+            </g>
+            <g fill="#df8941"><use href="#star" x="48" y="25"/><use href="#star" x="304" y="171"/></g>
+            <g fill="#269384"><use href="#star" x="288" y="23"/><use href="#star" x="16" y="153"/></g>
+          </svg>
+          <div class="dropCopy">
+            <h2>Drop your inventory file here</h2>
+            <p>CSV, TSV or delimited text with a header row</p>
+            <div class="actions">
+              <button id="choose" class="primary"><svg aria-hidden="true"><use href="#upload"/></svg>Choose file</button>
+              <button id="paste" class="secondary">Paste rows</button>
+              <button id="demo" class="secondary">Try sample data <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="catalogStart"></div>
+        <p class="footnote">Your files stay in this browser tab. Closing it clears your session.</p>
+      </section>
+      <section id="review" hidden aria-labelledby="reviewTitle">
+        <div class="row heading">
+          <div class="spacer">
+            <h1 id="reviewTitle" tabindex="-1">Review inventory</h1>
+            <p class="meta"><span id="source"></span><span class="sample" id="sample" hidden>Sample data</span></p>
+            <p class="meta" id="stockSummary"></p>
+          </div>
+          <div class="actions">
+            <button id="replace" class="secondary">Choose another file</button>
+            <button id="clear" class="quiet"><svg aria-hidden="true"><use href="#close"/></svg>Clear all</button>
+          </div>
+        </div>
+        <div id="catalogReview"></div>
+        <div class="row priceNote" id="missingPrice" hidden>
+          <div class="spacer">
+            <strong id="missingPriceLabel">No selling price column mapped</strong>
+            <p>Add a blank column, then use Edit row to enter prices. Purchase and market values stay separate.</p>
+          </div>
+          <button class="secondary" id="addPrice">Add blank selling price</button>
+        </div>
+        <details id="mapping">
+          <summary>
+            <svg aria-hidden="true"><use href="#grid"/></svg>
+            <strong>Column mapping</strong><span id="mappingCount"></span>
+            <svg aria-hidden="true" class="toggle"><use href="#chevron"/></svg>
+          </summary>
+          <div class="mappingBody">
+            <div class="row settings">
+              <label>Separator
+                <select id="delimiter">
+                  <option value="auto">Auto</option>
+                  <option value=",">Comma</option>
+                  <option value=";">Semicolon</option>
+                  <option value="tab">Tab</option>
+                  <option value="|">Pipe</option>
+                </select>
+              </label>
+              <label>Currency if blank
+                <select id="currency"><option>EUR</option><option>USD</option><option>GBP</option></select>
+              </label>
+              <button id="autoMap" class="quiet">Reset mapping</button>
+            </div>
+            <p>Match each field to a source column or add a blank column to fill in later. Sample values come from the first row. Choose “Unmapped” to release a column.</p>
+            <div id="fieldMap" class="fields"></div>
+            <p id="ignored"></p>
+            <button class="secondary" id="done">View results <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </details>
+
+        <div class="row tools">
+          <h2 class="spacer" id="listTitle" tabindex="-1">Listings</h2>
+          <div class="actions">
+            <button class="secondary" id="allCsv">All rows CSV</button>
+            <button class="secondary" id="allJson">All rows JSON</button>
+            <button class="primary" id="readyCsv"><svg aria-hidden="true"><use href="#download"/></svg><span>Ready CSV</span></button>
+          </div>
+        </div>
+        <section class="list" aria-labelledby="listTitle">
+          <div class="row controls">
+            <div class="filters" role="group" aria-label="Filter by status">
+              <button data-filter="all" aria-pressed="true">All <span></span></button>
+              <button data-filter="ready" aria-pressed="false">Ready <span></span></button>
+              <button data-filter="review" aria-pressed="false">Review <span></span></button>
+              <button data-filter="invalid" aria-pressed="false">Invalid <span></span></button>
+            </div>
+            <label class="find"><svg aria-hidden="true"><use href="#search"/></svg>
+              <input id="query" type="search" aria-label="Search rows" placeholder="Find card, ID or issue" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="scroll" tabindex="0" role="region" aria-label="Inventory preview">
+            <table>
+              <thead><tr><th>Line</th><th>Card / ID</th><th>Variant</th><th>Qty</th><th>Price</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+          <div class="row pagination">
+            <span id="range" class="spacer" role="status"></span>
+            <button id="prev" class="secondary">Previous</button>
+            <button id="next" class="secondary">Next</button>
+          </div>
+        </section>
+        <p class="footnote">Exports include every row in the chosen group, even when filtered. Download your edits before closing the tab.</p>
+      </section>
+      <section id="catalog" class="row catalog" aria-labelledby="catalogTitle">
+        <span class="book"><svg aria-hidden="true"><use href="#book"/></svg></span>
+        <div class="spacer">
+          <h2 id="catalogTitle">Match against a catalogue <span class="optional">Optional</span></h2>
+          <p id="catalogInfo">Add a local catalogue JSON to verify exact printings and finishes.</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="catalogChoose">Add catalogue</button>
+          <button class="quiet" id="catalogRemove" hidden>Remove</button>
+        </div>
+      </section>
+    </div>
+    <div id="announcements" class="sr" role="status"></div>
+  </main>
+
+  <dialog id="pasteDialog" aria-labelledby="pasteTitle">
+    <div class="row heading">
+      <h2 class="spacer" id="pasteTitle">Paste inventory</h2>
+      <button class="quiet" data-close aria-label="Close paste dialog"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <p>Include your column names in the first row. You can paste cells from a spreadsheet or text from a CSV.</p>
+    <textarea id="pasteText" rows="9" aria-label="Inventory rows" spellcheck="false" autocomplete="off"></textarea>
+    <div class="actions">
+      <button class="primary" id="checkPaste">Check pasted rows</button>
+      <button class="quiet" data-close>Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="row heading">
+      <h2 class="spacer" id="guideTitle">How it works</h2>
+      <button class="quiet" data-close aria-label="Close help"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <ol>
+      <li><b>Choose an inventory.</b> Use one header row and one listing per line. Save Excel sheets as CSV first. UTF-8 and Windows-1252 files are supported.</li>
+      <li><b>Review the columns.</b> Check quantity, selling price and card identity. Leave guide prices and personal information unmapped. EUR is the default currency.</li>
+      <li><b>Verify printings.</b> Add a local catalogue JSON to compare card identifiers and variants. Without one, the importer cannot verify exact printings.</li>
+      <li><b>Fix rows.</b> Open any listing to review original values and edit its source cells. Corrections last only for this session.</li>
+      <li><b>Download a draft.</b> “Ready CSV” includes only rows that pass checks. Use an all-rows export to review exceptions. Nothing is published or synchronised.</li>
+    </ol>
+    <button class="primary" data-close>Got it</button>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <div class="row heading">
+      <h2 id="editTitle" class="spacer">Edit row</h2>
+      <button class="quiet" data-close aria-label="Cancel edits"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <ul class="issues" id="issues"></ul>
+    <p>Edit source values below. The preview shows the last checked result. Saving rechecks the full inventory.</p>
+    <div id="cells" class="fields"></div>
+    <div class="actions">
+      <button class="primary" id="saveEdits">Save and recheck</button>
+      <button class="secondary" id="revert">Restore original row</button>
+      <button class="quiet" data-close>Cancel</button>
+    </div>
+  </dialog>
+  <script>
+"use strict";
+const mod_csv = (() => {
+const DELIMITERS = [',', ';', '\t', '|'];
+
+// Inspect the first logical record only. Values like 3,50 and punctuation in
+// quoted labels must not influence the choice of column separator.
+function detectDelimiter(text) {
+  const found = new Set();
+  let quoted = false;
+  for (const ch of text) {
+    if (ch === '"') quoted = !quoted;
+    if (quoted) continue;
+    if (ch === '\n' || ch === '\r') break;
+    if (DELIMITERS.includes(ch)) found.add(ch);
+  }
+  if (found.size > 1) {
+    throw new SyntaxError('Several delimiters in the header. Choose the delimiter explicitly.');
+  }
+  return found.values().next().value ?? ',';
+}
+
+/**
+ * Parse a delimited inventory with a header. Row numbers identify the start
+ * of each record in the original file, including blank lines and Excel sep=.
+ * Preserve cell text verbatim. Spreadsheet formulae are never evaluated.
+ */
+function parseTable(text, { delimiter } = {}) {
+  if (typeof text !== 'string') throw new TypeError('Expected decoded CSV text.');
+  if (text.includes('\0') || text.includes('\uFFFD')) {
+    throw new SyntaxError('Invalid text encoding. Save as a UTF-8 CSV and try again.');
+  }
+  if (delimiter === '' || delimiter === 'auto' || delimiter == null) delimiter = undefined;
+  if (delimiter !== undefined && !DELIMITERS.includes(delimiter)) {
+    throw new RangeError('Choose comma, semicolon, tab or pipe as the delimiter.');
+  }
+
+  text = text.replace(/^\uFEFF/, '');
+  const leading = text.match(/^(?:[ \t]*(?:\r\n|\r|\n))*/)[0];
+  let line = 1 + (leading.match(/\r\n|\r|\n/g)?.length ?? 0);
+  text = text.slice(leading.length);
+  const directive = text.match(/^(?:sep=([,;\t|])|"sep=([,;\t|])")(?:\r\n|\r|\n|$)/i);
+  if (directive) {
+    const declared = directive[1] ?? directive[2];
+    if (delimiter && delimiter !== declared) {
+      throw new SyntaxError('The selected delimiter conflicts with the file’s sep= directive.');
+    }
+    delimiter = declared;
+    text = text.slice(directive[0].length);
+    line++;
+  }
+  delimiter ??= detectDelimiter(text);
+
+  let i = 0;
+  let headers;
+  const rows = [];
+  function newline() {
+    if (text[i] === '\r' && text[i + 1] === '\n') i++;
+    i++;
+    line++;
+  }
+  function readCell() {
+    if (text[i] !== '"') {
+      const start = i;
+      while (i < text.length && text[i] !== delimiter && text[i] !== '\r' && text[i] !== '\n') {
+        if (text[i] === '"') throw new SyntaxError(`Line ${line}: quote inside unquoted field.`);
+        i++;
+      }
+      return text.slice(start, i);
+    }
+
+    const firstLine = line;
+    const start = ++i;
+    while (i < text.length) {
+      if (text[i] === '\r' || text[i] === '\n') {
+        newline();
+      } else if (text[i] !== '"') {
+        i++;
+      } else if (text[i + 1] === '"') {
+        i += 2;
+      } else {
+        const value = text.slice(start, i++).replaceAll('""', '"');
+        if (i < text.length && text[i] !== delimiter && text[i] !== '\r' && text[i] !== '\n') {
+          throw new SyntaxError(`Line ${line}: unexpected text after closing quote.`);
+        }
+        return value;
+      }
+    }
+    throw new SyntaxError(`Line ${firstLine}: unclosed quoted field.`);
+  }
+
+  while (i < text.length) {
+    const firstLine = line;
+    const cells = [readCell()];
+    while (text[i] === delimiter) {
+      i++;
+      if (headers && cells.length === headers.length) {
+        throw new SyntaxError(`Line ${firstLine}: too many columns. Expected ${headers.length}.`);
+      }
+      cells.push(readCell());
+    }
+    if (i < text.length) newline();
+    if (cells.length === 1 && !cells[0].trim()) continue;
+    if (!headers) {
+      headers = cells.map(value => value.trim());
+      const seen = new Set();
+      for (const [index, header] of headers.entries()) {
+        const key = header.normalize('NFC').toLowerCase();
+        if (!key) throw new SyntaxError(`Line ${firstLine}: empty header in column ${index + 1}.`);
+        if (seen.has(key)) throw new SyntaxError(`Line ${firstLine}: duplicate header in column ${index + 1}.`);
+        seen.add(key);
+      }
+    } else {
+      if (cells.length !== headers.length) {
+        throw new SyntaxError(`Line ${firstLine}: expected ${headers.length} columns, got ${cells.length}.`);
+      }
+      rows.push({ line: firstLine, cells });
+    }
+  }
+  if (!headers) throw new SyntaxError('The CSV is empty. Include a header row.');
+  return { headers, rows, delimiter };
+}
+
+return {parseTable};
+})();
+const mod_fields = (() => {
+// Only exact normalised aliases qualify. In particular, "price" must not
+// match "purchase price", "price trend" or an arbitrary guide value.
+const definitions = [
+  ['listingId', 'Listing ID / SKU', [
+    'idArticle', 'article ID', 'offer ID', 'SKU', 'seller SKU', 'item ID', 'stock ID',
+    'external ID', 'id artículo', 'id de artículo', 'id anuncio', 'referencia interna',
+  ]],
+  ['productId', 'Cardmarket product ID', [
+    'idProduct', 'Cardmarket ID', 'Cardmarket product ID', 'Cardmarket idProduct',
+    'MKM product ID', 'MKM ID', 'MCM ID', 'MCM product ID', 'ID Cardmarket', 'ID MKM',
+    'ID producto Cardmarket', 'ID producto MKM',
+  ]],
+  ['scryfallId', 'Scryfall printing ID', ['Scryfall UUID', 'ID Scryfall', 'Scryfall printing ID']],
+  ['name', 'Card name', [
+    'card', 'card name', 'product name', 'name (English)', 'English name',
+    'nombre', 'carta', 'nombre de carta', 'nombre de la carta', 'nombre carta', 'nombre del producto',
+  ]],
+  ['setCode', 'Set code', ['expansion code', 'edition code', 'código de edición', 'código edición',
+    'código expansión', 'código de expansión', 'código del set', 'código set']],
+  ['setName', 'Set / expansion name', [
+    'expansion', 'expansion name', 'edition', 'edition name', 'edición', 'nombre de la edición',
+    'nombre de expansión', 'nombre de la expansión', 'nombre del set',
+  ]],
+  ['number', 'Collector number', [
+    'collector number', 'collector no', 'collector #', 'card number', 'card no', 'card #', 'cn',
+    'número', 'número coleccionista', 'número de coleccionista', 'número carta', 'número de carta',
+  ]],
+  ['finish', 'Finish / foil', ['foil', 'isFoil', 'foiling', 'acabado', 'es foil', 'brillante']],
+  ['language', 'Language', ['lang', 'language code', 'card language', 'idioma', 'lengua', 'código idioma']],
+  ['condition', 'Condition', ['grade', 'card condition', 'estado', 'condición', 'estado carta', 'estado de la carta']],
+  ['quantity', 'Quantity', [
+    'count', 'amount', 'qty', 'copies', 'stock', 'available', 'available quantity', 'quantity available',
+    'cantidad', 'copias', 'unidades', 'existencias', 'disponible', 'cantidad disponible', 'stock disponible',
+  ]],
+  ['price', 'Selling price', [
+    'price EUR', 'price €', 'unit price', 'selling price', 'sale price', 'sell price', 'asking price',
+    'listing price', 'your price', 'precio', 'precio EUR', 'precio €', 'precio de venta', 'precio venta',
+    'precio unitario', 'tu precio',
+  ]],
+  ['currency', 'Currency', ['currency code', 'price currency', 'moneda', 'divisa', 'código moneda']],
+  ['location', 'Stock location', [
+    'stock location', 'storage location', 'storage', 'bin', 'box', 'ubicación', 'almacén', 'localización', 'caja',
+  ]],
+  ['comment', 'Comment', [
+    'comments', 'note', 'notes', 'remarks', 'description', 'comentario', 'comentarios', 'nota', 'notas', 'descripción',
+  ]],
+  ['signed', 'Signed', ['isSigned', 'firmada', 'firmado', 'autographed']],
+  ['altered', 'Altered', ['isAltered', 'alterada', 'alterado', 'modificada', 'modificado']],
+  ['misprint', 'Misprint', [
+    'isMisprint', 'misprinted', 'isMisprinted', 'error de impresión', 'error impresión',
+    'impresión errónea', 'mal impresa', 'mal impreso',
+  ]],
+  ['playset', 'Playset', ['isPlayset', 'es playset']],
+  ['firstEdition', 'First edition', ['first ed', 'isFirstEd', 'isFirstEdition', '1st edition', 'primera edición']],
+  ['sourceError', 'Previous import error', ['error', 'import error', 'error de importación']],
+];
+
+const FIELDS = definitions.map(([key, label]) => ({ key, label }));
+
+function normalise(header) {
+  return header.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[\s._()\-/:]+/g, '');
+}
+
+const aliases = new Map();
+for (const [key, label, names] of definitions) {
+  // "Product ID" also occurs in exports from unrelated e-commerce systems.
+  // Require either a Cardmarket-specific alias or the canonical camelCase.
+  if (key !== 'productId') aliases.set(normalise(key), key);
+  aliases.set(normalise(label), key);
+  for (const name of names) aliases.set(normalise(name), key);
+}
+
+/** Multiple plausible columns for a field require an explicit choice. */
+function autoMap(headers) {
+  const mapped = {};
+  const seen = new Set();
+  // The PowerTools example uses "set" for a full expansion name. In
+  // other files "set" could be a code, so leave that decision to the user.
+  const columns = new Set(headers.map(normalise));
+  const powerTools = ['idproduct','quantity','isfoil','isplayset','isfirsted']
+    .every(column => columns.has(column));
+  for (const [index, header] of headers.entries()) {
+    const key = powerTools && normalise(header) === 'set' ? 'setName'
+      : header === 'productId' ? 'productId' : aliases.get(normalise(header));
+    if (!key) continue;
+    if (seen.has(key)) delete mapped[key];
+    else mapped[key] = index;
+    seen.add(key);
+  }
+  // An error report may have carried a collection cost into its generic
+  // price column. It is unsafe to offer those amounts as asking prices.
+  if (mapped.sourceError !== undefined && normalise(headers[mapped.sourceError]) !== 'sourceerror' &&
+      mapped.price !== undefined &&
+      ['price','precio'].includes(normalise(headers[mapped.price]))) delete mapped.price;
+  return mapped;
+}
+
+/** Accept a zero-based column map, including values from HTML select elements. */
+function readFields(cells, map) {
+  const fields = {};
+  const used = new Set();
+  for (const { key } of FIELDS) {
+    if (!Object.hasOwn(map, key)) continue;
+    const raw = map[key];
+    if (raw == null || raw === '' || raw === -1 || raw === '-1') continue;
+    const index = typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : raw;
+    if (!Number.isInteger(index) || index < 0 || index >= cells.length) {
+      throw new RangeError(`Invalid column for ${key}.`);
+    }
+    if (used.has(index)) throw new RangeError(`Column ${index + 1} is mapped more than once.`);
+    used.add(index);
+    fields[key] = cells[index].trim();
+  }
+  return fields;
+}
+
+return {FIELDS,autoMap,readFields};
+})();
+const mod_catalog = (() => {
+// Printing identity is separate from seller listing IDs, language, condition and price.
+// In particular, keep collector numbers as text. "22", "022" and "22★" may differ.
+const key = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+const pair = (edition, number) => edition + '\0' + number;
+const names = item => [item.name, item.nameEs, ...(item.aliases ?? [])];
+const sets = item => [item.setName, ...(item.setAliases ?? [])];
+const ids = item => [item.scryfallId, item.scryfallIdEs];
+const includes = (values, target) => values.some(value => key(value) === target);
+
+function assertEntry(item, index) {
+  const invalid = field => { throw new TypeError(`Invalid catalogue entry ${index + 1}: ${field}`); };
+  if (!item || typeof item !== 'object' || Array.isArray(item)) invalid('expected an object');
+  for (const field of ['name', 'setCode', 'number']) {
+    if (!key(item[field])) invalid(field);
+  }
+  for (const field of ['name', 'nameEs', 'scryfallId', 'scryfallIdEs', 'setCode', 'setName']) {
+    if (item[field] != null && typeof item[field] !== 'string') invalid(field);
+  }
+  for (const field of ['number', 'productId']) {
+    const v = item[field];
+    if (v != null && typeof v !== 'string' && !Number.isSafeInteger(v)) invalid(field);
+  }
+  for (const field of ['finishes', 'aliases', 'setAliases', 'languages']) {
+    const v = item[field];
+    if (field !== 'finishes' && v == null) continue;
+    if (!Array.isArray(v) || v.some(s => typeof s !== 'string' || !key(s))) invalid(field);
+    if (field === 'finishes' && !v.length) invalid(field);
+  }
+  if (item.powerTools != null) {
+    const labels = item.powerTools;
+    if (!key(item.productId) || !key(item.scryfallId)) invalid('PowerTools needs both IDs');
+    for (const field of ['name', 'setCode', 'setName', 'number']) {
+      if (typeof labels[field] !== 'string' || (field !== 'number' && !key(labels[field]))) {
+        invalid(`powerTools.${field}`);
+      }
+    }
+  }
+}
+
+// Keep singletons compact. Repeated IDs are genuine for some product variants.
+function indexValue(index, k, item) {
+  if (!k) return;
+  const previous = index.get(k);
+  if (!previous) index.set(k, item);
+  else if (Array.isArray(previous)) {
+    if (previous.at(-1) !== item) previous.push(item);
+  } else if (previous !== item) index.set(k, [previous, item]);
+}
+
+/**
+ * Index a read-only array of printings once. The returned function never changes
+ * the row or catalogue. It checks every supplied identifier and printing field.
+ * The importer must separately validate required listing fields such as finish.
+ */
+function createCatalog(entries) {
+  if (!Array.isArray(entries)) throw new TypeError('Expected an array of catalogue entries');
+  const product = new Map(), scryfall = new Map(), name = new Map(), collector = new Map();
+  for (const [i, item] of entries.entries()) {
+    assertEntry(item, i);
+    indexValue(product, key(item.productId), item);
+    for (const id of ids(item)) indexValue(scryfall, key(id), item);
+    for (const label of names(item)) indexValue(name, key(label), item);
+    for (const edition of [item.setCode, ...sets(item)]) {
+      if (key(edition)) indexValue(collector, pair(key(edition), key(item.number)), item);
+    }
+  }
+
+  return function matchPrinting(row) {
+    const productId = key(row.productId), scryfallId = key(row.scryfallId);
+    const setCode = key(row.setCode), setName = key(row.setName), number = key(row.number);
+    const label = key(row.name), finish = key(row.finish), language = key(row.language);
+    const numbered = (setCode || setName) && number;
+    const strong = productId || scryfallId || numbered;
+    const hit = (productId && product.get(productId)) ||
+      (scryfallId && scryfall.get(scryfallId)) ||
+      (numbered && collector.get(pair(setCode || setName, number))) ||
+      (!strong && label && name.get(label));
+    if (!hit) return { status: 'unmatched', candidates: [] };
+
+    const pool = Array.isArray(hit) ? hit : [hit];
+    const candidates = [];
+    for (const item of pool) {
+      if (productId && key(item.productId) !== productId) continue;
+      if (scryfallId && !includes(ids(item), scryfallId)) continue;
+      if (finish && !includes(item.finishes, finish)) continue;
+      if (language && item.languages && !includes(item.languages, language)) continue;
+      if (language && language !== 'es' && scryfallId && scryfallId === key(item.scryfallIdEs)) continue;
+      // Some alternate set names are also in the base archive. If a distinct
+      // vendor label is supplied, use that complete tuple for the gap fill.
+      const pt = item.powerTools;
+      const vendorLabel = pt && (
+        (setName && setName === key(pt.setName) && setName !== key(item.setName)) ||
+        (label && label === key(pt.name) && label !== key(item.name)));
+      if (!vendorLabel && (!label || includes(names(item), label)) &&
+          (!setCode || key(item.setCode) === setCode) &&
+          (!setName || includes(sets(item), setName)) &&
+          (!number || key(item.number) === number)) {
+        candidates.push(item);
+        continue;
+      }
+
+      // The vendor labels form one alternate tuple, never four independent
+      // aliases. Only an ID can unlock it. Do not mix in canonical labels
+      // when filling the user's missing fields, even if a number is blank.
+      if (!pt || !(productId || scryfallId)) continue;
+      if (scryfallId && scryfallId !== key(item.scryfallId)) continue;
+      if (label && key(pt.name) !== label) continue;
+      if (setCode && key(pt.setCode) !== setCode) continue;
+      if (setName && key(pt.setName) !== setName) continue;
+      if (number && key(pt.number) !== number) continue;
+      candidates.push({ ...item, name: pt.name, setCode: pt.setCode, setName: pt.setName, number: pt.number });
+    }
+    if (!candidates.length) return { status: 'conflict', candidates: pool.slice() };
+    if (!strong || candidates.length > 1) return { status: 'ambiguous', candidates };
+    return { status: 'matched', candidates, match: candidates[0] };
+  };
+}
+
+return {createCatalog};
+})();
+const mod_demo = (() => {
+// Every name, listing and catalogue ID in this fixture is fictional.
+const DEMO = `idArticle;cardmarketId;Name;Expansion Code;Collector Number;Foil;Language;Condition;Quantity;Price;Currency;Location
+A-021;91001;Juniper Warden;WDS;17;No;English;NM;4;1,20;EUR;A1
+A-022;91002;Copperwing;WDS;34;Yes;ES;Excellent;2;3,90;EUR;A1
+A-023;91003;Lantern Grove;WDS;55;No;ES;NM;8;0,35;EUR;A2
+A-024;91004;Tidal Archivist;SEA;102;No;EN;NM;2;;EUR;B1
+A-025;91005;Winter Beacon;SKY;3;Yes;EN;NM;1;9,50;EUR;B1
+A-026;91006;Cobalt Courier;SKY;81;No;EN;EX;-1;0,90;EUR;C3
+A-027;91007;Solar Garden;SKY;97;No;ES;GD;5;1,25;EUR;C4
+A-028;91008;Velvet Harbor;SEA;129;No;EN;NM;2;4,40;EUR;C5
+A-029;91009;Amber Wyvern;WDS;107;No;EN;NM;3;2,25;EUR;C6
+A-030;91010;Pearl Lantern;SEA;150;No;ES;NM;4;1,70;EUR;D1`;
+
+const DEMO_CATALOG = [
+  ['91001','Juniper Warden','WDS','17'], ['91002','Copperwing','WDS','34'],
+  ['91003','Lantern Grove','WDS','55'], ['91004','Tidal Archivist','SEA','102'],
+  ['91005','Winter Beacon','SKY','3'], ['91006','Cobalt Courier','SKY','81'],
+  ['91007','Solar Garden','SKY','97'], ['91008','Velvet Harbor','SEA','129'],
+  ['91009','Amber Wyvern','WDS','107'], ['91010','Pearl Lantern','SEA','150']
+].map(([productId,name,setCode,number]) => ({
+  productId, name, setCode, number,
+  finishes: productId === '91005' ? ['nonfoil'] : ['nonfoil', 'foil']
+}));
+
+return {DEMO,DEMO_CATALOG};
+})();
+const mod_import = (() => {
+const { autoMap, FIELDS, readFields } = mod_fields;
+
+const token = s => String(s ?? '').normalize('NFKD').replace(/\p{M}/gu,'')
+  .trim().toLowerCase().replace(/[\s_-]+/g,'');
+const aliases = groups => new Map(Object.entries(groups).flatMap(([code, names]) =>
+  [code, ...names.split('|')].map(name => [token(name), code])));
+
+const languages = aliases({
+  EN:'English|Inglés|ENG', ES:'Español|Castellano|Spanish|SPA', FR:'French|Français|Francés',
+  DE:'German|Deutsch|Alemán', IT:'Italian|Italiano', PT:'Portuguese|Português',
+  JA:'JP|Japanese|Japonés|日本語', KO:'KR|Korean|Coreano', RU:'Russian|Ruso',
+  'ZH-HANS':'ZHS|Chinese Simplified|Simplified Chinese|Chino simplificado',
+  'ZH-HANT':'ZHT|Chinese Traditional|Traditional Chinese|Chino tradicional',
+  HE:'Hebrew|Hebreo', LA:'Latin', GR:'Ancient Greek', AR:'Arabic', SA:'Sanskrit', PH:'Phyrexian'
+});
+const conditions = aliases({
+  MT:'Mint', NM:'Near Mint', EX:'Excellent|Excelente', GD:'Good|Bueno',
+  LP:'Light Played|Lightly Played', PL:'Played|Jugado', PO:'Poor',
+  MP:'Moderately Played', HP:'Heavily Played', DMG:'Damaged|Dañado'
+});
+const booleans = aliases({true:'1|yes|sí|y|s|x', false:'0|no|n'});
+const finishes = aliases({
+  nonfoil:'normal|regular|no foil|standard|false|0|no|n',
+  foil:'true|1|yes|sí|y|s|x', etched:'foil etched|etched foil'
+});
+const currencyCodes = { '€':'EUR', '£':'GBP', EUR:'EUR', GBP:'GBP', USD:'USD' };
+const fieldKeys = FIELDS.map(f => f.key);
+const csvRisk = /^[\s\u0000-\u001f\ufeff]*[=+\-@＝＋－＠]/u;
+
+function pricing(item, defaultCurrency, header, review, invalid) {
+  const hint = /\bEUR\b|€/i.test(header) ? 'EUR' : '';
+  const explicit = item.currency.toUpperCase();
+  const amount = item.price.toUpperCase();
+  const affix = /^(EUR|GBP|USD|€|£|\$)\s*|\s*(EUR|GBP|USD|€|£|\$)$/g;
+  const markers = Array.from(amount.matchAll(affix), m => m[1] || m[2]);
+  const codes = [hint,explicit,...markers].filter(x => x && x !== '$');
+  const resolved = new Set(codes.map(c => Object.hasOwn(currencyCodes,c) ? currencyCodes[c] : c));
+  item.currency = [...resolved][0] || defaultCurrency;
+  if (!['EUR','GBP','USD'].includes(item.currency)) review('Confirm the currency. Only EUR, USD and GBP are supported.');
+  if (resolved.size > 1 || (markers.includes('$') && item.currency !== 'USD')) invalid('Conflicting currency information.');
+  if (!amount) { review('Add a selling price.'); return; }
+  // Reject ambiguous grouping such as 1,000. Do not round or convert currencies.
+  const parts = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(amount.replace(affix,'').trim());
+  if (!parts || markers.length > 1 || (+parts[1] === 0 && !Number(parts[2]))) {
+    invalid('Use a positive price with at most two decimals and no thousands separator.');
+  } else item.price = String(Number(parts[1])) + '.' + (parts[2] || '').padEnd(2,'0');
+}
+
+function normalise(row, map, matcher, defaultCurrency, priceHeader) {
+  const raw = readFields(row.cells, map);
+  const item = Object.fromEntries(fieldKeys.map(key => [key, raw[key] ?? '']));
+  const issues = [];
+  let status = 'ready';
+  const review = issue => { if (status === 'ready') status = 'review'; issues.push(issue); };
+  const invalid = issue => { status = 'invalid'; issues.push(issue); };
+
+  if (!item.quantity) review('Add available quantity.');
+  else if (!/^\d{1,9}$/.test(item.quantity)) invalid('Quantity must be a non-negative whole number.');
+  else {
+    item.quantity = Number(item.quantity);
+    if (!item.quantity) review('Zero quantity. Confirm the item is out of stock.');
+  }
+  pricing(item, defaultCurrency, priceHeader, review, invalid);
+  if (item.sourceError) review('Previous import failed. Check the original error and confirm the corrected row.');
+  item.setCode = item.setCode.toUpperCase();
+  item.scryfallId = item.scryfallId.toLowerCase();
+  if (item.productId && !/^[1-9]\d*$/.test(item.productId)) invalid('Expected a positive Cardmarket product ID.');
+  for (const [field, values] of [['language', languages], ['condition', conditions], ['finish', finishes]]) {
+    const value = values.get(token(item[field]));
+    if (value) item[field] = value;
+    else review(item[field] ? 'Check unknown ' + field + '.' : 'Add ' + field + '.');
+  }
+  for (const field of ['signed','altered','misprint','playset','firstEdition']) {
+    if (!item[field]) continue;
+    const value = booleans.get(token(item[field]));
+    if (value == null) review('Check the ' + field + ' flag.');
+    else {
+      item[field] = value;
+      if (value === 'true') review(field === 'playset'
+        ? 'Playset. Confirm units and whether price is per set.'
+        : 'Special copy. Check ' + field + ' before listing.');
+    }
+  }
+  const hasIdentity = item.productId || item.scryfallId || item.name ||
+    ((item.setCode || item.setName) && item.number);
+  let matchStatus = 'unchecked';
+  if (!hasIdentity) invalid('Missing card identity. Supply a printing ID or set and collector number.');
+  else if (matcher) {
+    const result = matcher(item);
+    matchStatus = result.status;
+    if (matchStatus === 'matched') {
+      for (const k of ['name','productId','scryfallId','setCode','setName','number']) {
+        if (!item[k] && result.match[k] != null) item[k] = String(result.match[k]);
+      }
+    } else if (matchStatus === 'ambiguous') review('Ambiguous printing. Add the exact version or ID.');
+    else if (matchStatus === 'conflict') review('Catalogue conflict. Check IDs, name, set, number, language and finish.');
+    else review('No printing found in this catalogue.');
+  } else if (!item.productId && !item.scryfallId && !((item.setCode || item.setName) && item.number)) {
+    review('Name alone cannot identify a printing.');
+  }
+  if (fieldKeys.some(key => csvRisk.test(String(item[key])))) review('Potential spreadsheet formula. Check text fields.');
+  return { line: row.line, status, matchStatus, issues, item };
+}
+
+/** A dry run. The same snapshot always produces the same result. Never merge stock implicitly. */
+function convert(table, { map = autoMap(table.headers), matcher, defaultCurrency = 'EUR' } = {}) {
+  const priceHeader = table.headers[map.price] || '';
+  const seen = new Map();
+  const rows = table.rows.map(row => {
+    const result = normalise(row, map, matcher, defaultCurrency, priceHeader);
+    const i = result.item;
+    const key = i.listingId ? 'sku:' + i.listingId : 'row:' + JSON.stringify(i);
+    const first = seen.get(key);
+    if (first) {
+      const problem = i.listingId ? 'Repeated listing ID.' : 'Possible duplicate row without a listing ID.';
+      for (const ref of [first,result]) {
+        if (ref.status === 'ready') ref.status = 'review';
+        if (!ref.issues.includes(problem)) ref.issues.push(problem);
+      }
+    } else seen.set(key, result);
+    return result;
+  });
+  const used = new Set(Object.values(map).filter(v => v !== '' && v != null).map(Number));
+  return { version: 1, catalogueChecked: !!matcher, defaultCurrency,
+    unmappedHeaders: table.headers.filter((h,i) => !used.has(i)), rows };
+}
+
+function quoteCell(value) {
+  const text = String(value ?? '');
+  const safe = csvRisk.test(text) || /^[\t\r\n]/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"','""') + '"';
+}
+
+function exportCsv(result, {mode = 'ready'} = {}) {
+  if (!['ready','all'].includes(mode)) throw new TypeError('Expected ready or all.');
+  const fields = mode === 'all' ? ['line','status','matchStatus','issues',...fieldKeys] : fieldKeys;
+  const lines = [fields.map(quoteCell).join(',')];
+  for (const row of result.rows) {
+    if (mode === 'ready' && row.status !== 'ready') continue;
+    const values = fieldKeys.map(k => row.item[k]);
+    if (mode === 'all') values.unshift(row.line,row.status,row.matchStatus,row.issues.join(' '));
+    lines.push(values.map(quoteCell).join(','));
+  }
+  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+}
+
+return {convert,exportCsv};
+})();
+const mod_ui = (() => {
+const { parseTable } = mod_csv;
+const { autoMap, FIELDS } = mod_fields;
+const { createCatalog } = mod_catalog;
+const { convert, exportCsv } = mod_import;
+const { DEMO, DEMO_CATALOG } = mod_demo;
+
+function startImporter() {
+  const ui = id => document.getElementById(id);
+  const number = count => count.toLocaleString('en-GB');
+  const keys = new Map(FIELDS.map(f => [f.key, f.label]));
+  const labels = { ready: 'Ready', review: 'Review', invalid: 'Invalid' };
+  const pageSize = 25;
+  const separators = { ',': 'comma', ';': 'semicolon', '\t': 'tab', '|': 'pipe' };
+  let file = null; // Never send file data to another process or persist it in local storage.
+  let catalog = null;
+  let result = null;
+  let visible = [];
+  let page = 0;
+  let filter = 'all';
+  let editing = null;
+  let busy = false;
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function alertUser(message = '') {
+    ui('notice').textContent = message;
+    ui('notice').hidden = !message;
+    if (message) ui('notice').scrollIntoView({ block: 'nearest' });
+  }
+
+  async function run(label, action) {
+    if (busy) return;
+    busy = true;
+    const active = document.activeElement;
+    alertUser();
+    ui('progress').textContent = label;
+    ui('progress').hidden = false;
+    ui('workspace').inert = true;
+    try {
+      await new Promise(resolve => setTimeout(resolve, 16));
+      await action();
+    } catch (error) {
+      alertUser((error.message || 'Unable to open this file.') +
+        (file ? ' The previous preview is still open.' : ''));
+    } finally {
+      ui('workspace').inert = false;
+      ui('progress').hidden = true;
+      busy = false;
+      if (active && active.isConnected && document.activeElement === document.body) {
+        active.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  // Convert before swapping a file or catalogue into the UI. A failed parse
+  // should never pair the new filename with a previous export.
+  function apply(next, nextCatalog = catalog, reset = false) {
+    const matcher = next?.demo ? createCatalog(DEMO_CATALOG) : nextCatalog?.matcher;
+    const nextResult = next ? convert(next.table, {
+      matcher, map: next.map, defaultCurrency: next.currency
+    }) : null;
+    file = next;
+    result = nextResult;
+    catalog = nextCatalog;
+    alertUser();
+    ui('start').hidden = Boolean(file);
+    ui('review').hidden = !file;
+    ui(file ? 'catalogReview' : 'catalogStart').append(ui('catalog'));
+    ui('catalog').hidden = Boolean(file?.demo);
+
+    ui('catalogInfo').textContent = catalog
+      ? catalog.name + ' · ' + number(catalog.count) + ' printings'
+      : file ? 'Printing matches are unchecked. “Ready” covers the file checks only. Add a catalogue JSON to verify printings.'
+        : 'Add a local catalogue JSON to verify exact printings and finishes.';
+    ui('catalogChoose').textContent = catalog ? 'Replace catalogue' : 'Add catalogue';
+    ui('catalogRemove').hidden = !catalog;
+    const tag = ui('catalogTitle').querySelector('.optional');
+    tag.textContent = catalog ? 'Loaded' : file ? 'Unchecked' : 'Optional';
+    tag.classList.toggle('review', Boolean(file && !catalog));
+    if (reset) {
+      filter = 'all';
+      page = 0;
+      ui('query').value = '';
+      ui('mapping').open = false;
+      ui('cells').replaceChildren();
+      ui('issues').replaceChildren();
+      editing = null;
+    }
+    if (!file) return;
+    ui('source').textContent = [
+      file.name, file.encoding, separators[file.table.delimiter] + ' separated',
+      file.demo ? 'Sample catalogue' : '', file.edits.size ? number(file.edits.size) + ' edited' : ''
+    ].filter(Boolean).join(' · ');
+    ui('sample').hidden = !file.demo;
+    ui('currency').value = file.currency;
+    ui('delimiter').value = file.delimiter;
+    ui('delimiter').options[0].textContent = 'Auto (' + separators[file.table.delimiter] + ')';
+    renderMapping();
+    const counts = { all: result.rows.length, ready: 0, review: 0, invalid: 0 };
+    let units = 0, matched = 0, readyUnits = 0;
+    for (const row of result.rows) {
+      counts[row.status]++;
+      if (row.matchStatus === 'matched') matched++;
+      if (Number.isInteger(row.item.quantity)) units += row.item.quantity;
+      if (row.status === 'ready') readyUnits += row.item.quantity;
+    }
+    ui('stockSummary').textContent = [
+      result.catalogueChecked ? number(matched) + ' of ' + number(counts.all) + ' rows matched to printings' : '',
+      file.map.quantity === undefined ? 'No quantity column mapped' :
+        number(units) + ' reported units · ' + number(readyUnits) + ' ready'
+    ].filter(Boolean).join(' · ');
+    ui('missingPriceLabel').textContent = file.map.quantity === undefined &&
+      ['cardmarketId','scryfallId','expansionCode','tcgplayerId'].every(h => file.table.headers.includes(h))
+        ? 'This looks like a PowerTools product catalogue. Choose a stock file for quantities and selling prices.'
+        : 'No selling price column mapped';
+    for (const button of document.querySelectorAll('[data-filter]')) {
+      button.querySelector('span').textContent = number(counts[button.dataset.filter]);
+    }
+    ui('announcements').textContent = Object.entries(labels)
+      .map(([key, label]) => number(counts[key]) + ' ' + label).join(', ');
+    ui('readyCsv').querySelector('span').textContent = 'Ready CSV (' + number(counts.ready) + ')';
+    ui('readyCsv').disabled = counts.ready === 0;
+    updateFilter();
+  }
+
+  function clear() {
+    if (busy || !mayDiscard()) return;
+    apply(null, null, true);
+    visible = [];
+    for (const id of ['fieldMap', 'results', 'source', 'stockSummary', 'range', 'ignored', 'announcements', 'mappingCount']) {
+      ui(id).replaceChildren();
+    }
+    ui('welcome').focus();
+  }
+
+  function mayDiscard() {
+    return !file?.edits.size || confirm('Discard your changes to ' +
+      number(file.edits.size) + ' row(s)? Download your edits first if you need them.');
+  }
+
+  function parse(text, delimiter = 'auto') {
+    const table = parseTable(text, { delimiter: delimiter === 'tab' ? '\t' : delimiter });
+    if (!table.rows.length) throw new Error('No listings found. Include a header followed by at least one listing.');
+    return table;
+  }
+
+  function openText(text, name, encoding, demo = false) {
+    const table = parse(text);
+    apply({
+      text, name, encoding, demo, table, map: autoMap(table.headers),
+      currency: 'EUR', delimiter: 'auto', edits: new Map(), added: new Map()
+    }, catalog, true);
+    // Focus after the busy state has been removed.
+    setTimeout(() => ui('reviewTitle').focus(), 0);
+  }
+
+  function loadInventory(input) {
+    if (!input || busy || !mayDiscard()) return;
+    run('Reading listings…', async () => {
+      if (/\.(xlsx?|ods|xlsm|json|zip)$/i.test(input.name)) {
+        throw new Error('Choose a CSV or text inventory. Save spreadsheets as CSV first.');
+      }
+      const bytes = await input.arrayBuffer();
+      let text, encoding = 'UTF-8';
+      try {
+        text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        encoding = 'Windows-1252';
+        text = new TextDecoder('windows-1252').decode(bytes);
+      }
+      if (text.includes('\0')) throw new Error('Save this file as UTF-8 CSV and try again.');
+      openText(text, input.name, encoding);
+    });
+  }
+
+  function loadCatalog(input) {
+    if (!input || busy) return;
+    run('Indexing catalogue…', async () => {
+      let entries;
+      const text = await input.text();
+      try { entries = JSON.parse(text); }
+      catch { throw new Error('Could not read the catalogue. Choose a valid JSON file.'); }
+      if (!Array.isArray(entries) || !entries.length) {
+        throw new Error('The catalogue must contain a non-empty JSON array of printing records.');
+      }
+      const matcher = createCatalog(entries);
+      apply(file, { name: input.name, count: entries.length, matcher });
+    });
+  }
+
+  function renderMapping() {
+    const { headers, rows } = file.table;
+    const values = rows[0].cells;
+    const used = new Map(Object.entries(file.map).map(([field, index]) => [index, field]));
+    const ignored = headers.filter((_, index) => !used.has(index));
+    ui('missingPrice').hidden = file.map.price !== undefined || file.added.has('price');
+    ui('mappingCount').textContent = used.size + ' of ' + headers.length + ' columns mapped';
+    ui('ignored').textContent = ignored.length ? 'Ignored columns · ' + ignored.join(', ') : 'Every column is mapped.';
+    const activeKey = document.activeElement.dataset?.field;
+    ui('fieldMap').replaceChildren();
+    for (const { key, label } of FIELDS) {
+      const field = element('label', label);
+      const select = element('select');
+      select.dataset.field = key;
+      select.append(new Option('Unmapped', ''));
+      if (file.map[key] === undefined && !file.added.has(key)) {
+        select.append(new Option('+ Add blank column', 'add'));
+      }
+      headers.forEach((header, index) => {
+        const owner = used.get(index);
+        const option = new Option(header, String(index));
+        if (owner && owner !== key) {
+          option.disabled = true;
+          option.textContent += ' · mapped to ' + keys.get(owner);
+        }
+        select.append(option);
+      });
+      const column = file.map[key];
+      select.value = String(column ?? '');
+      const sample = element('small', column === undefined ? '—' : (values[column] || 'Empty in first row'));
+      sample.title = sample.textContent;
+      field.append(select, sample);
+      ui('fieldMap').append(field);
+      if (key === activeKey) select.focus({ preventScroll: true });
+    }
+  }
+
+  // Keep the original text immutable. A generated column always starts empty,
+  // including when the file contains a purchase price or a market value.
+  function addBlankColumn(key) {
+    if (!keys.has(key) || file.map[key] !== undefined || file.added.has(key)) return;
+    const column = file.table.headers.length;
+    const existing = new Set(file.table.headers.map(name => name.toLowerCase()));
+    let header = keys.get(key) + ' (added)';
+    for (let n = 2; existing.has(header.toLowerCase()); n++) {
+      header = keys.get(key) + ' (added ' + n + ')';
+    }
+    const table = {
+      ...file.table,
+      headers: [...file.table.headers, header],
+      rows: file.table.rows.map(row => ({ ...row, cells: [...row.cells, ''] }))
+    };
+    const edits = new Map();
+    for (const [index, original] of file.edits) edits.set(index, [...original, '']);
+    const added = new Map(file.added).set(key, column);
+    apply({ ...file, edits, added, table, map: { ...file.map, [key]: column } });
+    ui('announcements').textContent = 'Added a blank column for ' + keys.get(key) + '. Use Edit row to enter values.';
+  }
+
+  function updateFilter() {
+    if (!result) return;
+    const term = ui('query').value.trim().toLowerCase();
+    visible = [];
+    for (const [index, row] of result.rows.entries()) {
+      if (filter !== 'all' && row.status !== filter) continue;
+      if (term && ![row.line, ...Object.values(row.item), ...row.issues].join(' ').toLowerCase().includes(term)) continue;
+      visible.push(index);
+    }
+    for (const button of document.querySelectorAll('[data-filter]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+    }
+    page = Math.max(0, Math.min(page, Math.ceil(visible.length / pageSize) - 1));
+    renderPage();
+  }
+
+  function renderPage() {
+    const body = ui('results');
+    body.replaceChildren();
+    const first = page * pageSize;
+    for (const index of visible.slice(first, first + pageSize)) {
+      const { item, line, status, issues } = result.rows[index];
+      const tr = element('tr');
+      const cell = (text, detail) => {
+        const td = element('td', text);
+        if (detail) td.append(element('small', detail));
+        tr.append(td);
+        return td;
+      };
+      cell(String(line), file.edits.has(index) ? 'Edited' : '');
+      const identity = item.productId ? 'MKM ' + item.productId : item.scryfallId;
+      const summary = [item.setCode || item.setName, item.number && '#' + item.number,
+        item.listingId || identity].filter(Boolean).join(' · ');
+      const card = cell();
+      card.append(element('strong', item.name || identity || 'Unknown card'));
+      if (summary) card.append(element('small', summary));
+      cell([item.language, item.condition].filter(Boolean).join(' · ') || '—', item.finish);
+      cell(item.quantity === '' || item.quantity == null ? '—' : item.quantity);
+      cell(item.price === '' || item.price == null ? '—' : [item.price, item.currency].filter(Boolean).join(' '));
+      const badge = cell();
+      badge.append(element('span', labels[status], 'status ' + status));
+      if (issues.length) badge.append(element('small', issues[0] +
+        (issues.length > 1 ? ' (+' + (issues.length - 1) + ')' : '')));
+      const edit = element('button', 'Edit row', 'quiet');
+      edit.setAttribute('aria-label', 'Edit row on line ' + line);
+      edit.onclick = () => openEditor(index);
+      cell().append(edit);
+      body.append(tr);
+    }
+    if (!visible.length) {
+      const tr = element('tr');
+      const cell = element('td', 'No matching listings. Try another filter or search.');
+      cell.colSpan = 7;
+      tr.append(cell);
+      body.append(tr);
+    }
+    body.closest('.scroll').scrollTop = 0;
+    ui('prev').disabled = page === 0;
+    ui('next').disabled = first + pageSize >= visible.length;
+    ui('range').textContent = visible.length
+      ? number(first + 1) + '–' + number(Math.min(first + pageSize, visible.length)) +
+        ' of ' + number(visible.length) + ' listings'
+      : '0 listings';
+  }
+  function openEditor(index) {
+    editing = index;
+    const { line, item, issues, status } = result.rows[index];
+    ui('editTitle').textContent = 'Line ' + line + ' · ' + labels[status];
+    ui('issues').replaceChildren(...issues.map(issue => element('li', issue)));
+    ui('issues').hidden = !issues.length;
+    const cells = file.table.rows[index].cells;
+    const original = file.edits.get(index) || cells;
+    const columns = new Map(Object.entries(file.map).map(([field, col]) => [col, field]));
+    const grid = ui('cells');
+    grid.replaceChildren();
+    file.table.headers.forEach((header, col) => {
+      const field = element('label', header);
+      const input = element('textarea');
+      input.value = cells[col];
+      input.rows = cells[col].length > 32 ? 2 : 1;
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      const key = columns.get(col);
+      const preview = key ? keys.get(key) + ' · ' + (item[key] ?? '—') : 'Unmapped';
+      field.append(input, element('small', preview));
+      if (original[col] !== cells[col]) field.append(element('small', 'Original · ' + (original[col] || 'empty')));
+      grid.append(field);
+    });
+    ui('revert').disabled = !file.edits.has(index);
+    ui('editor').showModal();
+    ui('editor').scrollTop = 0;
+  }
+
+  function saveRow(restore) {
+    const index = editing;
+    const rows = file.table.rows.slice();
+    const previous = rows[index].cells;
+    const edits = new Map(file.edits);
+    const original = edits.get(index) || previous;
+    const cells = restore ? original : Array.from(ui('cells').querySelectorAll('textarea'), (input, i) => {
+      // Textareas normalise line endings. Preserve source text in unchanged cells.
+      return input.value === previous[i].replace(/\r\n?/g, '\n') ? previous[i] : input.value;
+    });
+    if (cells.every((v, i) => v === original[i])) edits.delete(index);
+    else edits.set(index, original);
+    rows[index] = { ...rows[index], cells };
+    ui('editor').close();
+    run('Rechecking inventory…', () => apply({ ...file, edits, table: { ...file.table, rows } }));
+  }
+
+  function download(mode) {
+    if (!result || busy) return;
+    const json = mode === 'json';
+    const contents = json ? JSON.stringify(result, null, 2) : exportCsv(result, { mode });
+    const data = new Blob([!json && !contents.startsWith('\uFEFF') ? '\uFEFF' : '', contents], {
+      type: json ? 'application/json' : 'text/csv;charset=utf-8'
+    });
+    const url = URL.createObjectURL(data);
+    const link = element('a');
+    link.href = url;
+    link.download = 'akihabara-' + (mode === 'ready' ? 'ready' : 'review') + (json ? '.json' : '.csv');
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    ui('announcements').textContent = 'Download requested · ' + link.download;
+  }
+
+  ui('helpButton').onclick = () => ui('guide').showModal();
+  ui('paste').onclick = () => {
+    ui('pasteDialog').showModal();
+    ui('pasteText').focus();
+  };
+  ui('pasteDialog').onclose = () => { ui('pasteText').value = ''; };
+  ui('checkPaste').onclick = () => {
+    const text = ui('pasteText').value;
+    ui('pasteDialog').close();
+    run('Reading rows…', () => openText(text, 'Pasted inventory', 'Text'));
+  };
+  for (const close of document.querySelectorAll('[data-close]')) {
+    close.onclick = () => close.closest('dialog').close();
+  }
+  ui('editor').onclose = () => {
+    editing = null;
+    ui('cells').replaceChildren();
+    ui('issues').replaceChildren();
+    ui('editTitle').textContent = 'Edit row';
+  };
+  ui('saveEdits').onclick = () => saveRow(false);
+  ui('revert').onclick = () => saveRow(true);
+
+  ui('choose').onclick = ui('replace').onclick = () => ui('inventoryFile').click();
+  ui('catalogChoose').onclick = () => ui('catalogFile').click();
+  ui('catalogRemove').onclick = () => run('Rechecking inventory…', () => apply(file, null));
+  ui('clear').onclick = clear;
+  ui('demo').onclick = () => run('Checking sample…', () => openText(DEMO, 'Example inventory', 'UTF-8', true));
+  for (const [id, handler] of [['inventoryFile', loadInventory], ['catalogFile', loadCatalog]]) {
+    ui(id).onchange = event => {
+      const input = event.target.files[0];
+      event.target.value = '';
+      handler(input);
+    };
+  }
+  // Prevent a misplaced file drop from navigating away and losing edits.
+  document.addEventListener('dragover', event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    ui('drop').classList.toggle('active', ui('drop').contains(event.target));
+  });
+  document.addEventListener('dragleave', event => {
+    if (!event.relatedTarget) ui('drop').classList.remove('active');
+  });
+  document.addEventListener('drop', event => {
+    ui('drop').classList.remove('active');
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    if (busy || document.querySelector('dialog[open]')) return;
+    if (event.dataTransfer.files.length !== 1) return alertUser('Drop one file at a time.');
+    const input = event.dataTransfer.files[0];
+    if (/\.json$/i.test(input.name)) {
+      if (file?.demo) return alertUser('Choose your own inventory before changing the sample catalogue.');
+      loadCatalog(input);
+    } else loadInventory(input);
+  });
+
+  ui('fieldMap').onchange = event => {
+    const { value, dataset } = event.target;
+    if (value === 'add') return addBlankColumn(dataset.field);
+    const map = { ...file.map };
+    if (value === '') delete map[dataset.field];
+    else map[dataset.field] = Number(value);
+    apply({ ...file, map });
+  };
+  ui('addPrice').onclick = () => {
+    addBlankColumn('price');
+    ui('listTitle').focus();
+  };
+  ui('autoMap').onclick = () => {
+    const map = { ...autoMap(file.table.headers), ...Object.fromEntries(file.added) };
+    apply({ ...file, map });
+  };
+  ui('currency').onchange = event => apply({ ...file, currency: event.target.value });
+  ui('delimiter').onchange = event => {
+    const delimiter = event.target.value;
+    if (mayDiscard()) {
+      try {
+        const table = parse(file.text, delimiter);
+        apply({ ...file, table, delimiter, map: autoMap(table.headers), edits: new Map(), added: new Map() });
+      } catch (error) {
+        alertUser(error.message + ' Kept previous separator.');
+      }
+    }
+    ui('delimiter').value = file.delimiter;
+  };
+  ui('done').onclick = () => {
+    ui('mapping').open = false;
+    ui('listTitle').focus();
+  };
+  for (const button of document.querySelectorAll('[data-filter]')) {
+    button.onclick = () => {
+      filter = button.dataset.filter;
+      page = 0;
+      updateFilter();
+    };
+  }
+  ui('query').oninput = () => { page = 0; updateFilter(); };
+  ui('prev').onclick = () => { page--; renderPage(); };
+  ui('next').onclick = () => { page++; renderPage(); };
+  ui('readyCsv').onclick = () => download('ready');
+  ui('allCsv').onclick = () => download('all');
+  ui('allJson').onclick = () => download('json');
+}
+
+startImporter();
+
+return {};
+})();
+</script>
+</body>
+</html>

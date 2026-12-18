@@ -1,0 +1,24 @@
+# Never track inventory, catalogues, key material, caches or generated exports.
+*.csv
+*.tsv
+*.xls*
+*.json
+!package.json
+*.zip
+*.log
+*.pub
+*.key
+*.pem
+.env*
+id_*
+*.sqlite*
+data/
+private/
+output/
+dist/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/

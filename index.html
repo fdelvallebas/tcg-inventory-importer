@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <title>Inventory importer · Akihabara</title>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" width="0" height="0">
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9 9a3 3 0 1 1 4.4 2.7c-1 .6-1.4 1.1-1.4 2.2m0 3h.01"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M7 9l5-5 5 5M12 4v11"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M7 10l5 5 5-5M12 15V4"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M3 5q5-2 9 .5Q16 3 21 5v14q-5-2-9 .5Q8 17 3 19ZM12 5.5V19"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M10 9v11"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 9 5 5 5-5"/></symbol>
+  </svg>
+
+  <header class="mast">
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 66 64" width="47" height="45" aria-hidden="true">
+          <g stroke="#122d36" stroke-linecap="round" stroke-linejoin="round">
+            <path fill="#ed984c" stroke-width="3.3" d="M33 10Q27 10 22 12L10 3Q4 14 6 27L3 37Q8 55 33 60Q58 55 63 37L60 27Q62 14 56 3L44 12Q39 10 33 10Z"/>
+            <path fill="#552f26" stroke-width="1.5" d="m12 12 6 5-8 5Zm42 0-6 5 8 5Z"/>
+            <path fill="#fff9ee" stroke="none" d="M6 37q12-6 20 1 7-13 14 0 8-7 20-1Q56 52 33 58 10 52 6 37"/>
+            <path fill="none" stroke="#fff9ee" stroke-width="3.8" d="m19 24 3 1m25-1-3 1"/>
+            <path fill="none" stroke-width="3.4" d="m18 30 5 2m25-2-5 2"/>
+            <path fill="#122d36" d="M28 39q5-2 10 0-1 5-5 5t-5-5Z"/>
+            <path fill="none" stroke-width="2.3" d="M33 44v2q-4 5-8 1m8-1q4 5 8 1"/>
+          </g>
+        </svg>
+        <span>Akihabara</span>
+      </div>
+      <span class="product">Inventory importer</span>
+      <div class="spacer"></div>
+      <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg> Local only</span>
+      <button class="quiet" id="helpButton" aria-label="How it works">
+        <svg aria-hidden="true"><use href="#help"/></svg><span>How it works</span>
+      </button>
+    </div>
+  </header>
+
+  <noscript>Enable JavaScript in your browser to read inventory files locally.</noscript>
+  <main class="wrap">
+    <div id="notice" role="alert" hidden></div>
+    <div id="progress" role="status" hidden></div>
+    <div id="workspace">
+      <input id="inventoryFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden>
+      <input id="catalogFile" type="file" accept=".json,application/json" hidden>
+      <section id="start" aria-labelledby="welcome">
+        <h1 id="welcome" tabindex="-1">Import your inventory</h1>
+        <p class="intro">Check your listings, fix mismatches and download a clean file. Your original stays untouched.</p>
+
+        <div id="drop">
+          <svg viewBox="0 0 340 234" class="art" aria-hidden="true">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f9b979"/><stop offset="1" stop-color="#ffe2a9"/></linearGradient>
+              <linearGradient id="coast" x2="0" y2="1"><stop stop-color="#6ac5c3"/><stop offset="1" stop-color="#17626c"/></linearGradient>
+              <g id="frame">
+                <rect width="126" height="178" rx="11" fill="#153d46" stroke="#fef9eb" stroke-width="3"/>
+                <rect x="8" y="8" width="110" height="162" rx="5" fill="#ffe1a3"/>
+                <path d="M15 20h43m-43 5h24M15 145h96m-96 6h66" stroke="#22515a" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="106" cy="22" r="6" fill="#c36b43"/>
+                <circle cx="94" cy="22" r="3" fill="#c36b43"/>
+              </g>
+              <path id="pine" d="M0 0h8L4-6h2L3-11h1L0-17l-4 6h1l-3 5h2l-4 6Z"/>
+              <path id="star" d="M0-9Q1-1 8 0 1 1 0 9-1 1-8 0-1-1 0-9Z"/>
+            </defs>
+            <ellipse cx="168" cy="219" rx="123" ry="9" fill="#123d49" opacity=".09"/>
+            <g transform="translate(67 28) rotate(-17 63 150)">
+              <use href="#frame"/>
+              <path fill="#99cc9d" d="M12 33h102v103H12z"/>
+              <circle cx="40" cy="58" r="14" fill="#fff5c3"/>
+              <path fill="#538e70" d="M12 100q42-64 102-31v67H12Z"/>
+              <path fill="#255358" d="M12 113q49-56 102-21v44H12Z"/>
+              <g fill="#19414a">
+                <use href="#pine" transform="translate(33 121) scale(2.4)"/>
+                <use href="#pine" transform="translate(52 117) scale(3.4)"/>
+              </g>
+            </g>
+            <g transform="translate(146 28) rotate(17 63 150)">
+              <use href="#frame"/>
+              <path fill="url(#coast)" d="M12 33h102v103H12z"/>
+              <circle cx="86" cy="58" r="15" fill="#fff1ba"/>
+              <path fill="#fff1d2" d="M12 111Q90 31 114 91Q78 69 70 116Z"/>
+              <path fill="#226579" d="M12 113Q70 46 114 91Q83 77 93 118L12 136Z"/>
+              <path fill="#133f56" d="M12 122Q70 143 114 93V136H12Z"/>
+              <path fill="none" stroke="#addbcc" stroke-width="2" d="M66 125q24-2 42-19m-21 22q10-2 21-12"/>
+            </g>
+            <g transform="translate(102 16) rotate(-2 63 150) scale(1.05)">
+              <use href="#frame"/>
+              <path fill="url(#sky)" d="M12 33h102v103H12z"/>
+              <circle cx="83" cy="64" r="24" fill="#df6440"/>
+              <path d="M15 53h21m-5-5h13m29 19h34" stroke="#fff3cd" stroke-linecap="round" stroke-width="2.7"/>
+              <path fill="#397180" d="M12 101Q34 89 56 62h11q21 26 47 39v19H12Z"/>
+              <path fill="#fff6e2" d="M37 83 56 62h11l17 19-16-9 5 10-13-9-11 13 3-10Z"/>
+              <path fill="#78afa0" d="M12 102h102v34H12z"/>
+              <path fill="#24505e" d="M12 85q24 5 51 24H12Zm102 3q-16 0-42 17h42Z"/>
+              <path fill="#ffe3a2" d="M39 113h44v2H39zm14 6h38v2H53zm-8 5h22v2H45Z"/>
+              <g fill="#123a46">
+                <path d="M12 114l59 22H12Zm102-5-53 27h53Z"/>
+                <use href="#pine" transform="translate(24 125) scale(1.4)"/>
+                <use href="#pine" transform="translate(39 125)"/>
+                <use href="#pine" transform="translate(98 123) scale(1.4)"/>
+                <use href="#pine" transform="translate(83 130)"/>
+              </g>
+              <use href="#star" fill="#c16b38" transform="translate(102 159) scale(.8)"/>
+            </g>
+            <g fill="#df8941"><use href="#star" x="48" y="25"/><use href="#star" x="304" y="171"/></g>
+            <g fill="#269384"><use href="#star" x="288" y="23"/><use href="#star" x="16" y="153"/></g>
+          </svg>
+          <div class="dropCopy">
+            <h2>Drop your inventory file here</h2>
+            <p>CSV, TSV or delimited text with a header row</p>
+            <div class="actions">
+              <button id="choose" class="primary"><svg aria-hidden="true"><use href="#upload"/></svg>Choose file</button>
+              <button id="paste" class="secondary">Paste rows</button>
+              <button id="demo" class="secondary">Try sample data <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="catalogStart"></div>
+        <p class="footnote">Your files stay in this browser tab. Closing it clears your session.</p>
+      </section>
+      <section id="review" hidden aria-labelledby="reviewTitle">
+        <div class="row heading">
+          <div class="spacer">
+            <h1 id="reviewTitle" tabindex="-1">Review inventory</h1>
+            <p class="meta"><span id="source"></span><span class="sample" id="sample" hidden>Sample data</span></p>
+            <p class="meta" id="stockSummary"></p>
+          </div>
+          <div class="actions">
+            <button id="replace" class="secondary">Choose another file</button>
+            <button id="clear" class="quiet"><svg aria-hidden="true"><use href="#close"/></svg>Clear all</button>
+          </div>
+        </div>
+        <div id="catalogReview"></div>
+        <div class="row priceNote" id="missingPrice" hidden>
+          <div class="spacer">
+            <strong id="missingPriceLabel">No selling price column mapped</strong>
+            <p>Add a blank column, then use Edit row to enter prices. Purchase and market values stay separate.</p>
+          </div>
+          <button class="secondary" id="addPrice">Add blank selling price</button>
+        </div>
+        <details id="mapping">
+          <summary>
+            <svg aria-hidden="true"><use href="#grid"/></svg>
+            <strong>Column mapping</strong><span id="mappingCount"></span>
+            <svg aria-hidden="true" class="toggle"><use href="#chevron"/></svg>
+          </summary>
+          <div class="mappingBody">
+            <div class="row settings">
+              <label>Separator
+                <select id="delimiter">
+                  <option value="auto">Auto</option>
+                  <option value=",">Comma</option>
+                  <option value=";">Semicolon</option>
+                  <option value="tab">Tab</option>
+                  <option value="|">Pipe</option>
+                </select>
+              </label>
+              <label>Currency if blank
+                <select id="currency"><option>EUR</option><option>USD</option><option>GBP</option></select>
+              </label>
+              <button id="autoMap" class="quiet">Reset mapping</button>
+            </div>
+            <p>Match each field to a source column or add a blank column to fill in later. Sample values come from the first row. Choose “Unmapped” to release a column.</p>
+            <div id="fieldMap" class="fields"></div>
+            <p id="ignored"></p>
+            <button class="secondary" id="done">View results <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </details>
+
+        <div class="row tools">
+          <h2 class="spacer" id="listTitle" tabindex="-1">Listings</h2>
+          <div class="actions">
+            <button class="secondary" id="allCsv">All rows CSV</button>
+            <button class="secondary" id="allJson">All rows JSON</button>
+            <button class="primary" id="readyCsv"><svg aria-hidden="true"><use href="#download"/></svg><span>Ready CSV</span></button>
+          </div>
+        </div>
+        <section class="list" aria-labelledby="listTitle">
+          <div class="row controls">
+            <div class="filters" role="group" aria-label="Filter by status">
+              <button data-filter="all" aria-pressed="true">All <span></span></button>
+              <button data-filter="ready" aria-pressed="false">Ready <span></span></button>
+              <button data-filter="review" aria-pressed="false">Review <span></span></button>
+              <button data-filter="invalid" aria-pressed="false">Invalid <span></span></button>
+            </div>
+            <label class="find"><svg aria-hidden="true"><use href="#search"/></svg>
+              <input id="query" type="search" aria-label="Search rows" placeholder="Find card, ID or issue" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="scroll" tabindex="0" role="region" aria-label="Inventory preview">
+            <table>
+              <thead><tr><th>Line</th><th>Card / ID</th><th>Variant</th><th>Qty</th><th>Price</th><th>Status</th><th>Details</th></tr></thead>
+              <tbody id="results"></tbody>
+            </table>
+          </div>
+          <div class="row pagination">
+            <span id="range" class="spacer" role="status"></span>
+            <button id="prev" class="secondary">Previous</button>
+            <button id="next" class="secondary">Next</button>
+          </div>
+        </section>
+        <p class="footnote">Exports include every row in the chosen group, even when filtered. Download your edits before closing the tab.</p>
+      </section>
+      <section id="catalog" class="row catalog" aria-labelledby="catalogTitle">
+        <span class="book"><svg aria-hidden="true"><use href="#book"/></svg></span>
+        <div class="spacer">
+          <h2 id="catalogTitle">Match against a catalogue <span class="optional">Optional</span></h2>
+          <p id="catalogInfo">Add a local catalogue JSON to verify exact printings and finishes.</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="catalogChoose">Add catalogue</button>
+          <button class="quiet" id="catalogRemove" hidden>Remove</button>
+        </div>
+      </section>
+    </div>
+    <div id="announcements" class="sr" role="status"></div>
+  </main>
+
+  <dialog id="pasteDialog" aria-labelledby="pasteTitle">
+    <div class="row heading">
+      <h2 class="spacer" id="pasteTitle">Paste inventory</h2>
+      <button class="quiet" data-close aria-label="Close paste dialog"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <p>Include your column names in the first row. You can paste cells from a spreadsheet or text from a CSV.</p>
+    <textarea id="pasteText" rows="9" aria-label="Inventory rows" spellcheck="false" autocomplete="off"></textarea>
+    <div class="actions">
+      <button class="primary" id="checkPaste">Check pasted rows</button>
+      <button class="quiet" data-close>Cancel</button>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="row heading">
+      <h2 class="spacer" id="guideTitle">How it works</h2>
+      <button class="quiet" data-close aria-label="Close help"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <ol>
+      <li><b>Choose an inventory.</b> Use one header row and one listing per line. Save Excel sheets as CSV first. UTF-8 and Windows-1252 files are supported.</li>
+      <li><b>Review the columns.</b> Check quantity, selling price and card identity. Leave guide prices and personal information unmapped. EUR is the default currency.</li>
+      <li><b>Verify printings.</b> Add a local catalogue JSON to compare card identifiers and variants. Without one, the importer cannot verify exact printings.</li>
+      <li><b>Fix rows.</b> Open any listing to review original values and edit its source cells. Corrections last only for this session.</li>
+      <li><b>Download a draft.</b> “Ready CSV” includes only rows that pass checks. Use an all-rows export to review exceptions. Nothing is published or synchronised.</li>
+    </ol>
+    <button class="primary" data-close>Got it</button>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <div class="row heading">
+      <h2 id="editTitle" class="spacer">Edit row</h2>
+      <button class="quiet" data-close aria-label="Cancel edits"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <ul class="issues" id="issues"></ul>
+    <p>Edit source values below. The preview shows the last checked result. Saving rechecks the full inventory.</p>
+    <div id="cells" class="fields"></div>
+    <div class="actions">
+      <button class="primary" id="saveEdits">Save and recheck</button>
+      <button class="secondary" id="revert">Restore original row</button>
+      <button class="quiet" data-close>Cancel</button>
+    </div>
+  </dialog>
+  <script type="module" src="./src/ui.mjs"></script>
+</body>
+</html>
